@@ -107,6 +107,8 @@ func run() -> void:
 				e.queue_free()
 		await process_frame
 	var path := "res://docs/reports/act1-combat-active.json" if active else "res://docs/reports/act1-combat-probe.json"
+	if only != 0:
+		path = "res://docs/reports/act1-animation-combat-%d.json" % only
 	var file := FileAccess.open(path,FileAccess.WRITE)
 	file.store_string(JSON.stringify(results,"\t"));file.close()
 	print("COMBAT PROBE DONE ",results.size())

@@ -1,6 +1,6 @@
 extends Control
 ## 전투 중 동료 호출 (로드맵 6단계, §5.5-B) - 하단 동료칸(터치/클릭) + 키 4.
-##   장착 동료(GameState.equipped_companion) 호출, 쿨타임. placeholder 효과(색 플래시 + 실제 효과).
+##   장착 동료(GameState.equipped_companion) 호출, 쿨타임. 연속 프레임 배우 + 실제 효과.
 ##   비둘기 = 전방 광역 둔화+딜(공중·지상) / 치와와 = 지상 적 전부 오른쪽으로 밀기.
 
 var _cd := 0.0
@@ -69,7 +69,7 @@ func _summon(id: String) -> void:
 	Fx.request_shake(6.0)
 
 
-## placeholder: 비둘기가 좌→우로 날며 똥 떨굼
+## 연속 프레임: 비둘기가 좌→우로 날며 똥 떨굼
 func _dove_actor() -> void:
 	var vp := get_viewport_rect().size
 	var gy := Layout.ground_y()
@@ -85,7 +85,7 @@ func _dove_actor() -> void:
 		create_tween().tween_property(d, "position:y", gy - 50, 0.5).finished.connect(d.queue_free)
 
 
-## placeholder: 치와와가 좌→우로 질주
+## 연속 프레임: 치와와가 좌→우로 질주
 func _dog_actor() -> void:
 	var vp := get_viewport_rect().size
 	var gy := Layout.ground_y()

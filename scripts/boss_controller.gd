@@ -12,8 +12,8 @@ var _fired := 0
 var _pass_warning := false
 var _shot_pending := false
 var _shot_target: Node2D
-const EMIT_OFFSET := Vector2(-212,60) # canvas 512: nozzle at (44,316)
-const RELEASE_FRAME := 1
+const EMIT_OFFSET := Vector2(-105,44) # v2 shoot frame 2: muzzle at (151,300)
+const RELEASE_FRAME := 2
 var _bar: ProgressBar
 var _hint: Label
 var _title: Label
@@ -52,10 +52,14 @@ func tick(delta: float) -> void:
 	if enemy.dead:
 		return
 	if enemy._stun_timer > 0.0:
+		enemy.anim.pause()
 		enemy._stun_timer = maxf(0.0, enemy._stun_timer - delta)
 		_hint.text = "쥐덫에 걸렸어요! 지금 반격하세요!"
 		_bar.value = enemy.health / enemy.max_health * 100.0
 		return
+	enemy.anim.speed_scale = enemy._eslow_factor if enemy._eslow_timer > 0.0 else 1.0
+	if not enemy.anim.is_playing():
+		enemy.anim.play()
 	if enemy._eslow_timer > 0.0:
 		enemy._eslow_timer -= delta
 		delta *= enemy._eslow_factor
@@ -141,13 +145,10 @@ func _attack_tick(t: float, vp: Vector2, gy: float, p: Node2D) -> void:
 		var u := fmod(t*runs,1.0)
 		# First 22% of each pass is another readable wind-up.
 		_pass_warning = u < 0.35
-		if _pass_warning:
-			_play("warn")
-		else:
-			# Atlas attack frame 1 is the measured forward contact pose.
-			enemy.anim.animation = "attack"
-			enemy.anim.frame = RELEASE_FRAME
-			enemy.anim.pause()
+		# Pose is synchronized to this pass, including its wind-up and recoil.
+		enemy.anim.animation = "attack"
+		enemy.anim.frame = mini(int(u * 6.0 + 0.0001), 5)
+		enemy.anim.pause()
 		var travel := clampf((u-0.35)/0.6,0,1)
 		var left := lerpf(vp.x-180.0,80.0,travel)
 		enemy.position = Vector2(left if segment == 0 else vp.x-left,gy)

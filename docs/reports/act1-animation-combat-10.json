@@ -1,0 +1,15 @@
+[
+	{
+		"clear": true,
+		"grade": 1,
+		"hp": 109.9,
+		"job": "sheriff",
+		"seconds": 138.1,
+		"stage": 10,
+		"supplies_used": {
+			"firecracker": 0,
+			"milk": 3,
+			"mousetrap": 2
+		}
+	}
+]

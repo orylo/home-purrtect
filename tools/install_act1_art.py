@@ -66,3 +66,8 @@ if src.exists():
         x0,x1=cols[i%2];y0,y1=rows[i//2]
         sheet.crop((x0+2,y0+2,x1-2,y1-2)).save(dest/f'{i}.jpg',quality=94)
     print('PROLOGUE PANELS INSTALLED 6')
+
+# Preserve installed sequential v2 frames when rebuilding the original assets.
+if (OUT/'source/animation-v2/fungus_car.png').exists():
+    import runpy
+    runpy.run_path(str(ROOT/'tools/install_act1_animation.py'),run_name='__main__')

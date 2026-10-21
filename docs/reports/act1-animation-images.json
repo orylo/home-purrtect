@@ -1,0 +1,32 @@
+{
+  "chihuahua": {
+    "files": 8,
+    "distinct_pixel_images": 8,
+    "clipped_canvas_edges": 0
+  },
+  "pearl": {
+    "files": 18,
+    "distinct_pixel_images": 18,
+    "clipped_canvas_edges": 0
+  },
+  "fungus_car": {
+    "files": 24,
+    "distinct_pixel_images": 24,
+    "clipped_canvas_edges": 0
+  },
+  "max": {
+    "files": 17,
+    "distinct_pixel_images": 17,
+    "clipped_canvas_edges": 0
+  },
+  "dove": {
+    "files": 8,
+    "distinct_pixel_images": 8,
+    "clipped_canvas_edges": 0
+  },
+  "snake": {
+    "files": 24,
+    "distinct_pixel_images": 24,
+    "clipped_canvas_edges": 0
+  }
+}

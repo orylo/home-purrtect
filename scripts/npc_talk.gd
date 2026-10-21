@@ -82,6 +82,7 @@ func portrait(col: Color, mood: String) -> void:
 func say(speaker: String, col: Color, text: String) -> void:
 	_name_lbl.text = speaker
 	_text_lbl.text = text
+	_figure.speak()
 
 
 ## items: Array of [label:String, fn:Callable]

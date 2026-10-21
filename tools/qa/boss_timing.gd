@@ -37,9 +37,9 @@ func run() -> void:
 	e.health=e.max_health*0.4
 	b.tick(0)
 	e._on_anim_finished()
-	check(e.anim.animation=="attack" and e.anim.frame==1,"돌진 접촉 프레임 유지")
+	check(e.anim.animation=="attack" and e.anim.frame==3,"돌진 접촉 프레임 유지")
 	b.pattern.elapsed=2.4;b.tick(0)
-	check(e.anim.animation=="attack" and e.anim.frame==1 and e.anim.flip_h,"두 번째 돌진도 같은 타격 자세")
+	check(e.anim.animation=="attack" and e.anim.frame==3 and e.anim.flip_h,"두 번째 돌진도 같은 타격 자세")
 	world.queue_free();await process_frame
 	print("BOSS TIMING ","OK" if failures==0 else "FAIL"," failures=",failures)
 	await preload("res://tools/qa/finish.gd").finish(self,0 if failures==0 else 1)

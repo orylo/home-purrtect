@@ -11,6 +11,8 @@ var _time := 0.0
 var _cheese: Texture2D
 var _friend: Texture2D
 var _bounds := {}
+var _friend_frames: SpriteFrames
+var _friend_animation := "idle"
 func setup(text: String, index: int) -> void:
 	description = text
 	page = index
@@ -51,9 +53,21 @@ func setup(text: String, index: int) -> void:
 		frame = 4
 	if kind in ["pearl","max","dove","chihuahua","fungus_car","snake"]:
 		_friend = Art.texture(kind,frame)
+		if kind in ["pearl","max"]:
+			_friend_frames = load("res://assets/act1/%s/%s_frames.tres" % [kind,kind])
+			_friend_animation = "gesture" if frame in [1,4] else "talk"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 func _process(delta: float) -> void:
 	_time += delta
+	if _friend_frames != null:
+		var count := _friend_frames.get_frame_count(_friend_animation)
+		var frame := int(_time*_friend_frames.get_animation_speed(_friend_animation))
+		if _friend_animation == "gesture":
+			# One presentation, then settle into a breathing loop.
+			if frame >= count:
+				_friend_animation = "idle"
+				frame = 0
+		_friend = _friend_frames.get_frame_texture(_friend_animation,frame%_friend_frames.get_frame_count(_friend_animation))
 	queue_redraw()
 func _cover(tex: Texture2D) -> void:
 	var sc := maxf(size.x/tex.get_width(),size.y/tex.get_height())
@@ -61,6 +75,10 @@ func _cover(tex: Texture2D) -> void:
 	draw_texture_rect(tex,Rect2((size-wh)*0.5,wh),false)
 func _sprite(tex: Texture2D, foot: Vector2, height: float, flip: bool = false) -> void:
 	if tex == null:
+		return
+	if "/animation/" in tex.resource_path:
+		var sc := height/450.0
+		draw_texture_rect(tex,Rect2(foot-Vector2(256,480)*sc,Vector2(512,512)*sc),false)
 		return
 	if not _bounds.has(tex):
 		var source := tex.get_image()

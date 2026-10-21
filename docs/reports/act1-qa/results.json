@@ -3,28 +3,28 @@
     "test": "act1_state",
     "ok": true,
     "exit": 0,
-    "seconds": 0.31,
+    "seconds": 0.3,
     "errors": []
   },
   {
     "test": "items",
     "ok": true,
     "exit": 0,
-    "seconds": 1.01,
+    "seconds": 0.89,
     "errors": []
   },
   {
     "test": "jump_cancel",
     "ok": true,
     "exit": 0,
-    "seconds": 0.91,
+    "seconds": 1.0,
     "errors": []
   },
   {
     "test": "boss_patterns",
     "ok": true,
     "exit": 0,
-    "seconds": 0.31,
+    "seconds": 0.29,
     "errors": []
   },
   {
@@ -38,14 +38,21 @@
     "test": "boss_timing",
     "ok": true,
     "exit": 0,
-    "seconds": 1.02,
+    "seconds": 1.0,
+    "errors": []
+  },
+  {
+    "test": "animation",
+    "ok": true,
+    "exit": 0,
+    "seconds": 1.31,
     "errors": []
   },
   {
     "test": "gameover",
     "ok": true,
     "exit": 0,
-    "seconds": 1.52,
+    "seconds": 1.43,
     "errors": []
   },
   {
@@ -59,7 +66,7 @@
     "test": "flow",
     "ok": true,
     "exit": 0,
-    "seconds": 19.76,
+    "seconds": 18.56,
     "errors": []
   }
 ]
