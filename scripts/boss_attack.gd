@@ -7,6 +7,7 @@ var warning := 0.8
 var active := 0.32
 var damage := 10.0
 var kind := "parts"
+var entry_side := 1.0
 var _time := 0.0
 var _hit := false
 func _ready() -> void:
@@ -23,7 +24,7 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	queue_redraw()
 	var impact := warning + (0.15 if kind == "parts" else (0.18 if kind == "dive" else 0.0))
-	if _time >= impact and not _hit:
+	if _time >= impact and not _hit and not kind.begins_with("snake_"):
 		var p := get_tree().get_first_node_in_group("player")
 		if p != null and absf(p.global_position.x - x) < width * 0.5:
 			var jump_height: float = Layout.ground_y() - p.global_position.y
@@ -36,6 +37,15 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 func _draw() -> void:
 	var gy := Layout.ground_y()
+	if kind.begins_with("snake_") and _time < warning:
+		var edge := get_viewport_rect().size.x - 64.0 if entry_side > 0.0 else 64.0
+		var dir := -entry_side
+		var cy := gy - 160.0
+		var pts := PackedVector2Array([Vector2(edge+dir*30,cy),Vector2(edge-dir*18,cy-26),Vector2(edge-dir*18,cy+26)])
+		if kind == "snake_dive":
+			pts = PackedVector2Array([Vector2(x,280),Vector2(x-26,232),Vector2(x+26,232)])
+		draw_colored_polygon(pts,Design.RED)
+		draw_polyline(PackedVector2Array([pts[0],pts[1],pts[2],pts[0]]),Design.INK,4,true)
 	var live := _time >= warning
 	var col: Color = Design.RED if live else Design.CHEESE
 	var r := Rect2(x - width * 0.5, gy - 16.0, width, 18.0)
@@ -46,6 +56,9 @@ func _draw() -> void:
 		draw_line(Vector2(px, gy - 16), Vector2(px + 16, gy), Design.INK, 3.0)
 	if not live:
 		draw_string(Design.FONT, Vector2(x - 24, gy - 36), "!", HORIZONTAL_ALIGNMENT_CENTER, 48, 40, col)
+	elif kind.begins_with("snake_"):
+		# The animated boss body provides the strike, never a second phantom snake.
+		return
 	elif kind == "parts":
 		var t := clampf((_time - warning) / 0.15, 0.0, 1.0)
 		var py := lerpf(-180.0, gy - 70.0, t)

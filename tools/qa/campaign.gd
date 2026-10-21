@@ -69,7 +69,13 @@ func run() -> void:
 			touch.ranged_held=not touch.melee_held
 			if closest != null and closest.boss_controller != null:
 				var b = closest.boss_controller
-				if b.pattern.state=="warn" and b.pattern.attack in ["charge","bite","tail"]:
+				if closest._id == "boss_snake":
+					# React to the new readable body wind-up, not the old car-style warning clock.
+					if b.pattern.state=="attack" and b.pattern.attack in ["bite","tail"] and b.pattern.progress()>0.36 and b.pattern.progress()<0.49:
+						touch.request_jump()
+					elif b.pattern.attack=="dive" and b.pattern.state in ["warn","attack"] and absf(p.position.x-b._target_x)<220:
+						touch.move_axis=-1.0 if b._target_x>780 else 1.0
+				elif b.pattern.state=="warn" and b.pattern.attack in ["charge","bite","tail"]:
 					if b.pattern.progress()>0.7:
 						touch.request_jump()
 				elif b.pattern.state=="attack" and b.pattern.attack in ["charge","bite"] and b.pattern.phase==2:

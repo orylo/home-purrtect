@@ -10,6 +10,7 @@ func run() -> void:
 	for id in ["fungus_car","snake","dove","chihuahua","pearl","max"]:
 		var sf: SpriteFrames=load("res://assets/act1/%s/%s_frames.tres" % [id,id])
 		var anims=["idle","walk","attack","shoot"] if id in ["fungus_car","snake"] else (["fly"] if id=="dove" else (["run"] if id=="chihuahua" else ["idle","talk","gesture"]))
+		if id=="snake":anims += ["slither","tail","dive"]
 		for anim in anims:
 			check(sf.has_animation(anim),id+" has "+anim)
 			if not sf.has_animation(anim):continue

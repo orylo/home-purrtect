@@ -1,30 +1,35 @@
 {
-  "chihuahua": {
+  "chihuahua/animation": {
     "files": 8,
     "distinct_pixel_images": 8,
     "clipped_canvas_edges": 0
   },
-  "pearl": {
+  "pearl/animation": {
     "files": 18,
     "distinct_pixel_images": 18,
     "clipped_canvas_edges": 0
   },
-  "fungus_car": {
+  "fungus_car/animation": {
     "files": 24,
     "distinct_pixel_images": 24,
     "clipped_canvas_edges": 0
   },
-  "max": {
+  "max/animation": {
     "files": 17,
     "distinct_pixel_images": 17,
     "clipped_canvas_edges": 0
   },
-  "dove": {
+  "dove/animation": {
     "files": 8,
     "distinct_pixel_images": 8,
     "clipped_canvas_edges": 0
   },
-  "snake": {
+  "snake/animation-v3": {
+    "files": 24,
+    "distinct_pixel_images": 24,
+    "clipped_canvas_edges": 0
+  },
+  "snake/animation": {
     "files": 24,
     "distinct_pixel_images": 24,
     "clipped_canvas_edges": 0

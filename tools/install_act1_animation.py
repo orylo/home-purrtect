@@ -81,3 +81,8 @@ for name,frames,anim in [('dove',c[:8],'fly'),('chihuahua',c[8:],'run')]:
     write(name,frames,{'idle':(seq(0,8),10,True),'walk':(seq(0,8),12,True),anim:(seq(0,8),12,True)})
 (OUT/'animation_manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
 print('ANIMATION INSTALLED', {k:v['new_unique_drawings'] for k,v in manifest.items()})
+
+# A complete legacy reinstall must preserve the approved long-body snake revision.
+if (OUT/"source/snake-v3/slither-bite.png").exists():
+    from install_snake_v3 import install
+    install()

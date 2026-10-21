@@ -20,7 +20,6 @@ FLOW progress stage=6 scene=res://scenes/main.tscn
 FLOW progress stage=7 scene=res://scenes/main.tscn
 FLOW progress stage=7 scene=res://scenes/main.tscn
 FLOW progress stage=7 scene=res://scenes/main.tscn
-FLOW progress stage=7 scene=res://scenes/main.tscn
 FLOW progress stage=8 scene=res://scenes/main.tscn
 FLOW progress stage=8 scene=res://scenes/main.tscn
 FLOW progress stage=8 scene=res://scenes/main.tscn
@@ -29,14 +28,15 @@ FLOW progress stage=9 scene=res://scenes/main.tscn
 FLOW progress stage=9 scene=res://scenes/main.tscn
 FLOW progress stage=9 scene=res://scenes/main.tscn
 FLOW progress stage=9 scene=res://scenes/main.tscn
-FLOW progress stage=10 scene=res://scenes/main.tscn
+FLOW progress stage=9 scene=res://scenes/main.tscn
 FLOW progress stage=11 scene=res://scenes/main.tscn
 FLOW progress stage=11 scene=res://scenes/main.tscn
 FLOW progress stage=11 scene=res://scenes/main.tscn
+FLOW progress stage=11 scene=res://scenes/main.tscn
 FLOW progress stage=12 scene=res://scenes/main.tscn
 FLOW progress stage=12 scene=res://scenes/main.tscn
 FLOW progress stage=12 scene=res://scenes/main.tscn
-FLOW progress stage=12 scene=res://scenes/main.tscn
+FLOW progress stage=13 scene=res://scenes/main.tscn
 FLOW progress stage=13 scene=res://scenes/main.tscn
 FLOW progress stage=13 scene=res://scenes/main.tscn
 FLOW progress stage=13 scene=res://scenes/main.tscn
@@ -49,7 +49,6 @@ FLOW progress stage=15 scene=res://scenes/main.tscn
 FLOW progress stage=16 scene=res://scenes/main.tscn
 FLOW progress stage=16 scene=res://scenes/main.tscn
 FLOW progress stage=16 scene=res://scenes/main.tscn
-FLOW progress stage=16 scene=res://scenes/main.tscn
 FLOW progress stage=17 scene=res://scenes/main.tscn
 FLOW progress stage=17 scene=res://scenes/main.tscn
 FLOW progress stage=17 scene=res://scenes/main.tscn
@@ -59,10 +58,10 @@ FLOW progress stage=18 scene=res://scenes/main.tscn
 FLOW progress stage=18 scene=res://scenes/main.tscn
 FLOW progress stage=18 scene=res://scenes/main.tscn
 FLOW progress stage=18 scene=res://scenes/main.tscn
+FLOW progress stage=18 scene=res://scenes/main.tscn
 FLOW progress stage=19 scene=res://scenes/main.tscn
 FLOW progress stage=19 scene=res://scenes/main.tscn
 FLOW progress stage=19 scene=res://scenes/main.tscn
 FLOW progress stage=19 scene=res://scenes/main.tscn
 FLOW progress stage=19 scene=res://scenes/main.tscn
-FLOW progress stage=20 scene=res://scenes/main.tscn
 ACT1 FLOW OK stages=20 clears=20

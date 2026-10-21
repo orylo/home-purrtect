@@ -10,12 +10,17 @@ var _target_x := 300.0
 var _contact_cd := 0.0
 var _fired := 0
 var _pass_warning := false
+var _snake_side := 1.0
+var _snake_land := Vector2.ZERO
+var _snake_struck := false
 var _shot_pending := false
 var _shot_target: Node2D
 var _last_phase := 1
 var _phase_flash := 0.0
 const EMIT_OFFSET := Vector2(-105,44) # v2 shoot frame 2: muzzle at (151,300)
 const RELEASE_FRAME := 2
+# v3 frame-3 contact pixels measured on the 768x512 contact sheet.
+const SNAKE_CONTACT_X := {"bite":95.0,"tail":182.0,"dive":180.0}
 var _bar: ProgressBar
 var _hint: Label
 var _title: Label
@@ -61,7 +66,10 @@ func tick(delta: float) -> void:
 		return
 	enemy.anim.speed_scale = enemy._eslow_factor if enemy._eslow_timer > 0.0 else 1.0
 	if not enemy.anim.is_playing():
-		enemy.anim.play()
+		if enemy._id == "boss_snake" and pattern.state == "recover":
+			_play("recover")
+		else:
+			enemy.anim.play()
 	if enemy._eslow_timer > 0.0:
 		enemy._eslow_timer -= delta
 		delta *= enemy._eslow_factor
@@ -80,21 +88,46 @@ func tick(delta: float) -> void:
 		_start = enemy.position
 		_fired = 0
 		_shot_pending = false
+		if enemy._id == "boss_snake":
+			_snake_transition(vp, gy, p)
 		if pattern.state == "warn":
-			_target_x = clampf(p.position.x if p != null else vp.x * 0.3, 90.0, vp.x * 0.67)
-			enemy.anim.flip_h = false
+			if enemy._id != "boss_snake":
+				_target_x = clampf(p.position.x if p != null else vp.x * 0.3, 90.0, vp.x * 0.67)
+			enemy.anim.flip_h = _snake_side < 0.0 if enemy._id == "boss_snake" else false
 			_play("warn")
 			_begin_warning(vp)
 		if pattern.state == "attack":
 			_play("attack")
 			Sfx.play("swing")
 		elif pattern.state == "recover":
-			enemy.anim.flip_h = false
+			enemy.anim.flip_h = _snake_side < 0.0 if enemy._id == "boss_snake" else false
 			_play("recover")
 		elif pattern.state == "retreat":
-			_play("walk")
+			_play("slither" if enemy._id == "boss_snake" else "walk")
 	_pass_warning = false
 	var t: float = pattern.progress()
+	if enemy._id == "boss_snake":
+		_snake_tick(t, vp, gy, p)
+	else:
+		_car_tick(t, vp, gy, p, delta)
+	enemy.anim.modulate = Color.WHITE if pattern.vulnerable() or enemy._id == "boss_snake" else Color(0.72,0.72,0.72)
+	if pattern.state == "warn" or _pass_warning:
+		enemy.anim.modulate = Color.WHITE.lerp(Design.RED, 0.35 + sin(pattern.elapsed * 24) * 0.25)
+	_bar.value = enemy.health / enemy.max_health * 100.0
+	_title.text = "%s  ·  %d페이즈" % [enemy._ename,pattern.phase]
+	_hint.text = "지금 반격하세요!" if pattern.vulnerable() else String(HINTS.get(pattern.attack,""))
+	if enemy._id == "boss_snake" and pattern.state == "recover":
+		_hint.text = "지금 머리를 공격하세요!"
+	if enemy._id == "boss_snake" and pattern.state == "warn":
+		_hint.text = ("위에서 내려옵니다!" if pattern.attack == "dive" else (("오른쪽" if _snake_side > 0.0 else "왼쪽") + "에서 옵니다!")) + "  ·  " + String(HINTS.get(pattern.attack, ""))
+	_hint.modulate = Design.CHEESE if pattern.vulnerable() else Color.WHITE
+	if _phase_flash > 0.0:
+		_title.modulate = Design.RED if fmod(_phase_flash, 0.2) > 0.1 else Design.CHEESE
+		_hint.text = "더 거세졌어요! 다음 공격을 조심하세요!"
+	else:
+		_title.modulate = Color.WHITE
+	enemy.queue_redraw()
+func _car_tick(t: float, vp: Vector2, gy: float, p: Node2D, delta: float) -> void:
 	match pattern.state:
 		"enter":
 			enemy.position = _start.lerp(Vector2(vp.x * 0.70,gy), t)
@@ -108,23 +141,15 @@ func tick(delta: float) -> void:
 			var px: float = p.position.x if p != null else vp.x * 0.35
 			var rx := clampf(px + 290.0, vp.x * 0.38, _rest_x(vp))
 			enemy.position = enemy.position.move_toward(Vector2(rx,gy), 650.0 * delta)
-	enemy.anim.modulate = Color.WHITE if pattern.vulnerable() else Color(0.72,0.72,0.72)
-	if pattern.state == "warn" or _pass_warning:
-		enemy.anim.modulate = Color.WHITE.lerp(Design.RED, 0.35 + sin(pattern.elapsed * 24) * 0.25)
-	_bar.value = enemy.health / enemy.max_health * 100.0
-	_title.text = "%s  ·  %d페이즈" % [enemy._ename,pattern.phase]
-	_hint.text = "지금 반격하세요!" if pattern.vulnerable() else String(HINTS.get(pattern.attack,""))
-	_hint.modulate = Design.CHEESE if pattern.vulnerable() else Color.WHITE
-	if _phase_flash > 0.0:
-		_title.modulate = Design.RED if fmod(_phase_flash, 0.2) > 0.1 else Design.CHEESE
-		_hint.text = "더 거세졌어요! 다음 공격을 조심하세요!"
-	else:
-		_title.modulate = Color.WHITE
-	enemy.queue_redraw()
+
 func _play(name: String) -> void:
 	if enemy.anim.sprite_frames.has_animation(name):
 		enemy.anim.play(name)
 func _begin_warning(vp: Vector2) -> void:
+	if enemy._id == "boss_snake":
+		# The visible body owns snake contact; this footprint is warning only.
+		_hazard(_target_x, 210.0 if pattern.attack == "dive" else 300.0, "snake_" + pattern.attack, pattern.duration + 0.9, 0.3, 0.0)
+		return
 	match pattern.attack:
 		"parts", "dive":
 			# Three fixed lanes; at least one neighboring lane is always free.
@@ -142,6 +167,8 @@ func _begin_warning(vp: Vector2) -> void:
 			pass
 func _hazard(x: float, width: float, kind: String, warn: float, active: float, dmg: float) -> void:
 	var h := Attack.new()
+	if kind.begins_with("snake_"):
+		h.entry_side = _snake_side
 	h.boss = enemy
 	h.x = x
 	h.width = width
@@ -213,3 +240,67 @@ func _contact_hits(p: Node2D, gy: float) -> bool:
 	var center: float = enemy.position.x + facing * 55.0 * enemy._sprite_sc
 	var reach: float = (105.0 if enemy._id == "boss_fungus" else 100.0) * enemy._sprite_sc
 	return absf(p.position.x - center) < reach and gy - p.position.y < 105.0
+
+# All snake movement is bounded by a locked destination captured at warning start.
+# There is no collision during exit, hidden warning, wind-up or recovery.
+func _snake_outside(vp: Vector2) -> Vector2:
+	return Vector2(vp.x + 1000.0 * enemy._sprite_sc if _snake_side > 0.0 else -1000.0 * enemy._sprite_sc, Layout.ground_y())
+
+func _snake_transition(vp: Vector2, gy: float, p: Node2D) -> void:
+	if pattern.state == "warn":
+		_target_x = clampf(p.position.x if p != null else vp.x * 0.4, 130.0, vp.x - 130.0)
+		_snake_land = Vector2(_target_x, gy)
+		enemy.position = _snake_outside(vp)
+	elif pattern.state == "retreat":
+		# Exit toward the nearest edge; next entry alternates explicitly.
+		_snake_side = -_snake_side
+		_play("slither")
+	elif pattern.state == "attack":
+		_snake_struck = false
+		_play("attack" if pattern.attack == "bite" else pattern.attack)
+	elif pattern.state == "recover":
+		enemy.position = _snake_land
+		enemy.anim.flip_h = _snake_side < 0.0
+
+func _snake_tick(t: float, vp: Vector2, gy: float, p: Node2D) -> void:
+	# Root is the vulnerable head, so melee, bullets and warning share its location.
+	var anchor: float = float(SNAKE_CONTACT_X.get(pattern.attack,130.0)) if pattern.state == "attack" else 130.0
+	var facing := -1.0 if enemy.anim.flip_h else 1.0
+	enemy.anim.position.x = (384.0-anchor) * enemy._sprite_sc * facing
+	match pattern.state:
+		"enter":
+			enemy.position = _start.lerp(Vector2(vp.x * 0.70, gy), t)
+		"retreat":
+			enemy.position = _start.lerp(_snake_outside(vp), t)
+			enemy.anim.flip_h = _snake_side > 0.0
+			enemy.anim.position.x = (384.0-anchor) * enemy._sprite_sc * (-1.0 if enemy.anim.flip_h else 1.0)
+		"warn":
+			enemy.position = _snake_outside(vp)
+			var direction := "오른쪽" if _snake_side > 0.0 else "왼쪽"
+			_hint.text = direction + "에서 옵니다!"
+		"attack":
+			var name := "attack" if pattern.attack == "bite" else String(pattern.attack)
+			var frame := mini(int(t * 6.0), 5)
+			if enemy.anim.sprite_frames.has_animation(name):
+				enemy.anim.animation = name
+				enemy.anim.frame = frame
+				enemy.anim.pause()
+			enemy.anim.flip_h = _snake_side < 0.0
+			enemy.anim.position.x = (384.0-anchor) * enemy._sprite_sc * _snake_side
+			# Frames 0..2 travel safely; frame 3 is the fully extended strike.
+			var arrival := clampf(t / 0.5, 0.0, 1.0)
+			if pattern.attack == "dive":
+				enemy.position = Vector2(_snake_land.x, lerpf(-550.0, gy, arrival))
+			else:
+				enemy.position = _snake_outside(vp).lerp(_snake_land, arrival)
+			if frame == 3 and not _snake_struck:
+				_snake_struck = true
+				if p != null and _snake_contact_hits(p, gy):
+					p.take_damage(enemy.damage)
+		"recover":
+			enemy.position = _snake_land
+
+func _snake_contact_hits(p: Node2D, gy: float) -> bool:
+	var height := gy - p.position.y
+	var half_width := 105.0 if pattern.attack == "dive" else 150.0
+	return absf(p.position.x - _target_x) < half_width and height < (140.0 * enemy._sprite_sc if pattern.attack == "dive" else 105.0)

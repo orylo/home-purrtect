@@ -447,9 +447,9 @@
 		"coins_before": 12,
 		"companion": "dove",
 		"grade": 1,
-		"hp": 62.5,
+		"hp": 30.0,
 		"job": "sheriff",
-		"seconds": 214.3,
+		"seconds": 264.1,
 		"skills": [
 			"warn_shot"
 		],

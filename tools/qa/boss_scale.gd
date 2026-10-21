@@ -25,6 +25,9 @@ func run() -> void:
 		var vp := Vector2(1560,877)
 		e.position = Vector2(b._rest_x(vp),gy)
 		b.pattern.state = "recover"; b.pattern.duration = 100
+		if id == "boss_snake":
+			b._snake_land = Vector2(vp.x*0.38,gy)
+			b._target_x = b._snake_land.x
 		b.tick(0)
 		if id == "boss_fungus":
 			var aim = world.get_node("Player")
@@ -40,7 +43,7 @@ func run() -> void:
 		check(e._size_mult >= target*0.95,"large boss scale within 5% at landscape 877px: " + id)
 		check(gy - (335.0 if id == "boss_snake" else 339.0)*e._sprite_sc >= 83,"boss silhouette clears top HUD: " + id)
 		var shape = e.get_node("Hitbox/CollisionShape2D").shape
-		check(shape.size.x > e._body_r*1.7,"incoming-shot hitbox enlarged: " + id)
+		check(shape.size.x > e._body_r*(1.7 if id == "boss_fungus" else 1.2),"incoming-shot car/body or snake/head hitbox: " + id)
 		var player = world.get_node("Player")
 		var face: float = -55.0*e._sprite_sc
 		player.position = Vector2(e.position.x+face,gy)

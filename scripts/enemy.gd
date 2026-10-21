@@ -49,7 +49,7 @@ const FOOT_NUDGE := {"spider": 0.14}
 ## 발 그림자 보정 - 스프라이트별 [발 중심 x(프레임px·중심기준), 발 반폭(프레임px)]. ×스프라이트배율 = 화면px.
 ##   그림자를 실제 발 footprint에 맞춤(좌우 쏠림·폭 보정). 미등록 적=기본(중심·_body_r). black=gray 프레임 재사용.
 const SHADOW_FOOT := {
-	"boss_fungus": [-12.5,167.5], "boss_snake": [-9.0,188.0],
+	"boss_fungus": [-12.5,167.5], "boss_snake": [250.0,260.0],
 	"gray": [36.0, 81.0], "gray_roller": [28.0, 67.0], "gray_thrower": [2.0, 161.0],
 	"black": [36.0, 81.0], "black_roller": [28.0, 67.0], "black_thrower": [2.0, 161.0],
 	"spider": [-10.0, 153.0], "bee": [30.0, 37.0], "sparrow": [40.0, 104.0], "bat": [48.0, 42.0],
@@ -212,8 +212,8 @@ func _apply_def() -> void:
 	# 보스: 큰 덩치에 맞춰 히트박스(탄환 명중)를 몸 중심으로 확대
 	if _big:
 		var hb_shape := RectangleShape2D.new()
-		# Interior silhouette: car chassis+rider, snake neck+coiled body.
-		hb_shape.size = Vector2(350, 280) * _sprite_sc if _id == "boss_fungus" else Vector2(270, 292) * _sprite_sc
+		# Interior silhouette: car chassis+rider; long snake has a vulnerable head.
+		hb_shape.size = Vector2(350, 280) * _sprite_sc if _id == "boss_fungus" else Vector2(180, 210) * _sprite_sc
 		$Hitbox/CollisionShape2D.shape = hb_shape
 		$Hitbox.position = Vector2(0, -150.0 * _sprite_sc)
 

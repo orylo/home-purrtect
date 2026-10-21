@@ -28,7 +28,7 @@ func _initialize() -> void:
 				previous = p.state
 			check(p.vulnerable() == (p.state in ["recover", "enter"]), "반격 구간에서만 피해 허용")
 		check(p.phase == 2, "체력 50%에서 2페이즈")
-		var expected := ["charge", "nuts", "oil", "parts"] if id == "boss_fungus" else ["bite", "tail", "venom", "dive", "coil"]
+		var expected := ["charge", "nuts", "oil", "parts"] if id == "boss_fungus" else ["bite", "tail", "dive"]
 		for attack in expected:
 			check(seen.has(attack), "%s 패턴 누락 %s" % [id,attack])
 	print("BOSS PATTERNS ", "OK" if failures == 0 else "FAIL", " failures=",failures)
