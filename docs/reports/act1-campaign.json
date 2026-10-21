@@ -194,9 +194,9 @@
 		"coins_before": 228,
 		"companion": "",
 		"grade": 1,
-		"hp": 113.4,
+		"hp": 140.0,
 		"job": "sheriff",
-		"seconds": 128.3,
+		"seconds": 154.2,
 		"skills": [
 			"warn_shot"
 		],
@@ -206,20 +206,20 @@
 			"bandage": 0,
 			"bomb": 0,
 			"firecracker": 0,
-			"milk": 3,
+			"milk": 2,
 			"mousetrap": 2,
 			"pepper": 0
 		}
 	},
 	{
 		"clear": true,
-		"coins_after": 358,
-		"coins_before": 148,
+		"coins_after": 433,
+		"coins_before": 223,
 		"companion": "",
 		"grade": 1,
-		"hp": 140.0,
+		"hp": 136.0,
 		"job": "sheriff",
-		"seconds": 53.9,
+		"seconds": 56.3,
 		"skills": [
 			"warn_shot"
 		],
@@ -236,8 +236,8 @@
 	},
 	{
 		"clear": true,
-		"coins_after": 515,
-		"coins_before": 290,
+		"coins_after": 595,
+		"coins_before": 370,
 		"companion": "",
 		"grade": 1,
 		"hp": 135.0,
@@ -259,8 +259,8 @@
 	},
 	{
 		"clear": true,
-		"coins_after": 605,
-		"coins_before": 367,
+		"coins_after": 685,
+		"coins_before": 447,
 		"companion": "",
 		"grade": 1,
 		"hp": 120.0,
@@ -282,8 +282,8 @@
 	},
 	{
 		"clear": true,
-		"coins_after": 481,
-		"coins_before": 232,
+		"coins_after": 561,
+		"coins_before": 312,
 		"companion": "dove",
 		"grade": 1,
 		"hp": 91.0,
@@ -305,8 +305,8 @@
 	},
 	{
 		"clear": true,
-		"coins_after": 583,
-		"coins_before": 325,
+		"coins_after": 663,
+		"coins_before": 405,
 		"companion": "dove",
 		"grade": 1,
 		"hp": 132.0,
@@ -328,8 +328,8 @@
 	},
 	{
 		"clear": true,
-		"coins_after": 674,
-		"coins_before": 434,
+		"coins_after": 754,
+		"coins_before": 514,
 		"companion": "dove",
 		"grade": 1,
 		"hp": 140.0,
@@ -351,38 +351,40 @@
 	},
 	{
 		"clear": true,
-		"coins_after": 698,
-		"coins_before": 381,
+		"coins_after": 358,
+		"coins_before": 41,
 		"companion": "dove",
 		"grade": 1,
-		"hp": 69.0,
+		"hp": 77.3,
 		"job": "sheriff",
-		"seconds": 80.6,
+		"seconds": 72.7,
 		"skills": [
-			"warn_shot"
+			"warn_shot",
+			"shield"
 		],
 		"stage": 17,
 		"supplies_used": {
 			"anchovy": 0,
 			"bandage": 0,
 			"bomb": 0,
-			"firecracker": 2,
-			"milk": 3,
+			"firecracker": 1,
+			"milk": 0,
 			"mousetrap": 0,
 			"pepper": 0
 		}
 	},
 	{
-		"clear": true,
-		"coins_after": 617,
-		"coins_before": 326,
+		"clear": false,
+		"coins_after": 326,
+		"coins_before": 212,
 		"companion": "dove",
 		"grade": 1,
-		"hp": 43.0,
+		"hp": 0.0,
 		"job": "sheriff",
-		"seconds": 85.5,
+		"seconds": 116.1,
 		"skills": [
-			"warn_shot"
+			"warn_shot",
+			"shield"
 		],
 		"stage": 18,
 		"supplies_used": {
@@ -396,16 +398,41 @@
 		}
 	},
 	{
-		"clear": false,
-		"coins_after": 367,
-		"coins_before": 250,
+		"clear": true,
+		"coins_after": 324,
+		"coins_before": 33,
 		"companion": "dove",
 		"grade": 1,
-		"hp": 0.0,
+		"hp": 93.8,
 		"job": "sheriff",
-		"seconds": 114.9,
+		"seconds": 118.3,
 		"skills": [
-			"warn_shot"
+			"warn_shot",
+			"shield"
+		],
+		"stage": 18,
+		"supplies_used": {
+			"anchovy": 0,
+			"bandage": 0,
+			"bomb": 0,
+			"firecracker": 1,
+			"milk": 2,
+			"mousetrap": 0,
+			"pepper": 0
+		}
+	},
+	{
+		"clear": true,
+		"coins_after": 349,
+		"coins_before": 38,
+		"companion": "dove",
+		"grade": 1,
+		"hp": 76.3,
+		"job": "sheriff",
+		"seconds": 99.6,
+		"skills": [
+			"warn_shot",
+			"shield"
 		],
 		"stage": 19,
 		"supplies_used": {
@@ -420,38 +447,16 @@
 	},
 	{
 		"clear": true,
-		"coins_after": 316,
-		"coins_before": 5,
+		"coins_after": 466,
+		"coins_before": 66,
 		"companion": "dove",
 		"grade": 1,
-		"hp": 30.0,
+		"hp": 54.0,
 		"job": "sheriff",
-		"seconds": 108.1,
+		"seconds": 255.4,
 		"skills": [
-			"warn_shot"
-		],
-		"stage": 19,
-		"supplies_used": {
-			"anchovy": 0,
-			"bandage": 0,
-			"bomb": 0,
-			"firecracker": 2,
-			"milk": 3,
-			"mousetrap": 0,
-			"pepper": 0
-		}
-	},
-	{
-		"clear": true,
-		"coins_after": 412,
-		"coins_before": 12,
-		"companion": "dove",
-		"grade": 1,
-		"hp": 30.0,
-		"job": "sheriff",
-		"seconds": 264.1,
-		"skills": [
-			"warn_shot"
+			"warn_shot",
+			"shield"
 		],
 		"stage": 20,
 		"supplies_used": {

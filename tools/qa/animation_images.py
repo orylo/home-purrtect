@@ -14,5 +14,5 @@ for d in (root/'assets/act1').glob('*/animation*'):
         edges+=int(b[0]==0 or b[1]==0 or b[2]==im.width or b[3]==im.height)
     out[d.parent.name+('/'+d.name)]={'files':len(files),'distinct_pixel_images':len(hashes),'clipped_canvas_edges':edges}
 (root/'docs/reports/act1-animation-images.json').write_text(json.dumps(out,indent=2))
-assert len(out)==7 and all(v['files']==v['distinct_pixel_images'] and v['clipped_canvas_edges']==0 for v in out.values()),out
+assert len(out)==8 and all(v['files']==v['distinct_pixel_images'] and v['clipped_canvas_edges']==0 for v in out.values()),out
 print('ANIMATION IMAGES OK',sum(v['files'] for v in out.values()))

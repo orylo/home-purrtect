@@ -24,7 +24,7 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	queue_redraw()
 	var impact := warning + (0.15 if kind == "parts" else (0.18 if kind == "dive" else 0.0))
-	if _time >= impact and not _hit and not kind.begins_with("snake_"):
+	if _time >= impact and not _hit and not kind.begins_with("snake_") and not kind.begins_with("car_"):
 		var p := get_tree().get_first_node_in_group("player")
 		if p != null and absf(p.global_position.x - x) < width * 0.5:
 			var jump_height: float = Layout.ground_y() - p.global_position.y
@@ -37,7 +37,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 func _draw() -> void:
 	var gy := Layout.ground_y()
-	if kind.begins_with("snake_") and _time < warning:
+	if (kind.begins_with("snake_") or kind.begins_with("car_")) and _time < warning:
 		var edge := get_viewport_rect().size.x - 64.0 if entry_side > 0.0 else 64.0
 		var dir := -entry_side
 		var cy := gy - 160.0
@@ -56,7 +56,7 @@ func _draw() -> void:
 		draw_line(Vector2(px, gy - 16), Vector2(px + 16, gy), Design.INK, 3.0)
 	if not live:
 		draw_string(Design.FONT, Vector2(x - 24, gy - 36), "!", HORIZONTAL_ALIGNMENT_CENTER, 48, 40, col)
-	elif kind.begins_with("snake_"):
+	elif kind.begins_with("snake_") or kind.begins_with("car_"):
 		# The animated boss body provides the strike, never a second phantom snake.
 		return
 	elif kind == "parts":

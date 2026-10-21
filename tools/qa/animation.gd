@@ -10,6 +10,7 @@ func run() -> void:
 	for id in ["fungus_car","snake","dove","chihuahua","pearl","max"]:
 		var sf: SpriteFrames=load("res://assets/act1/%s/%s_frames.tres" % [id,id])
 		var anims=["idle","walk","attack","shoot"] if id in ["fungus_car","snake"] else (["fly"] if id=="dove" else (["run"] if id=="chihuahua" else ["idle","talk","gesture"]))
+		if id=="fungus_car":anims += ["drive","brake","reverse","breakdown"]
 		if id=="snake":anims += ["slither","tail","dive"]
 		for anim in anims:
 			check(sf.has_animation(anim),id+" has "+anim)
@@ -36,11 +37,11 @@ func run() -> void:
 	var f=e.anim.frame
 	b.pattern.elapsed=1.2;b.tick(0)
 	check(e.anim.frame!=f,"charge draws successive frames instead of holding one pose")
-	b.pattern.attack="nuts";b.pattern.elapsed=0;b._fired=0
+	b.pattern.attack="nuts";b.pattern.duration=2.4;b.pattern.phase=1;b.pattern.elapsed=0;b._fired=0
 	b.tick(0)
-	e.anim.frame=1;b.tick(0)
+	b.pattern.elapsed=b.pattern.duration/24.0+0.0001;b.tick(0)
 	check(get_nodes_in_group("boss_shots").is_empty(),"nut cannot fire before muzzle-flash frame 2")
-	e.anim.frame=2;b.tick(0)
+	b.pattern.elapsed=b.pattern.duration/12.0+0.0001;b.tick(0)
 	check(get_nodes_in_group("boss_shots").size()==1,"nut fires at muzzle-flash frame 2")
 	b.tick(0)
 	check(get_nodes_in_group("boss_shots").size()==1,"one release per shot")

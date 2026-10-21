@@ -75,6 +75,10 @@ func run() -> void:
 						touch.request_jump()
 					elif b.pattern.attack=="dive" and b.pattern.state in ["warn","attack"] and absf(p.position.x-b._target_x)<220:
 						touch.move_axis=-1.0 if b._target_x>780 else 1.0
+				elif closest._id == "boss_fungus" and b.pattern.state=="attack" and b.pattern.attack in ["charge","brake","reverse"]:
+					var bumper:float=closest.position.x-b._car_side*float(b.CAR_CONTACT_X[b.pattern.attack])*closest._sprite_sc
+					if absf(bumper-p.position.x)<500 or (b.pattern.attack=="brake" and b.pattern.progress()>0.28 and b.pattern.progress()<0.4):
+						touch.request_jump()
 				elif b.pattern.state=="warn" and b.pattern.attack in ["charge","bite","tail"]:
 					if b.pattern.progress()>0.7:
 						touch.request_jump()

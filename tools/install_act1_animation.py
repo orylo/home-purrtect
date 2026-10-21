@@ -86,3 +86,7 @@ print('ANIMATION INSTALLED', {k:v['new_unique_drawings'] for k,v in manifest.ite
 if (OUT/"source/snake-v3/slither-bite.png").exists():
     from install_snake_v3 import install
     install()
+
+if (OUT/"source/car-v3/drive-brake.png").exists():
+    from install_car_v3 import install as install_car
+    install_car()

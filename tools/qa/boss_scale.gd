@@ -45,7 +45,7 @@ func run() -> void:
 		var shape = e.get_node("Hitbox/CollisionShape2D").shape
 		check(shape.size.x > e._body_r*(1.7 if id == "boss_fungus" else 1.2),"incoming-shot car/body or snake/head hitbox: " + id)
 		var player = world.get_node("Player")
-		var face: float = -55.0*e._sprite_sc
+		var face: float = (-b.CAR_CONTACT_X["charge"] if id == "boss_fungus" else -55.0)*e._sprite_sc
 		player.position = Vector2(e.position.x+face,gy)
 		check(b._contact_hits(player,gy),"grounded player intersects chassis/jaw")
 		player.position.y -= 106

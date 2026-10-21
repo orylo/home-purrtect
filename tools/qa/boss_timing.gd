@@ -32,14 +32,21 @@ func run() -> void:
 	h._physics_process(0.01)
 	check(p.health<hp,"낙하 충돌 프레임에서 피해")
 	var b=e.boss_controller
-	b.pattern.state="attack";b.pattern.attack="charge";b.pattern.phase=2
-	b.pattern.duration=3.2;b.pattern.elapsed=0.8
-	e.health=e.max_health*0.4
+	var vp: Vector2 = e.get_viewport_rect().size
+	var gy: float = root.get_node("Layout").ground_y()
+	b.pattern.attack="charge"; b.pattern.state="warn"
+	b._car_transition(vp,gy,p)
+	b.pattern.state="attack"; b.pattern.duration=2.0
+	b._car_transition(vp,gy,p)
+	b.pattern.elapsed=1.0
 	b.tick(0)
 	e._on_anim_finished()
-	check(e.anim.animation=="attack" and e.anim.frame==3,"돌진 접촉 프레임 유지")
-	b.pattern.elapsed=2.4;b.tick(0)
-	check(e.anim.animation=="attack" and e.anim.frame==3 and e.anim.flip_h,"두 번째 돌진도 같은 타격 자세")
+	check(e.anim.animation in ["drive","attack"] and e.anim.frame==3,"돌진 접촉 프레임 유지")
+	b.pattern.state="warn"; b.pattern.attack="reverse"
+	b._car_transition(vp,gy,p)
+	b.pattern.state="attack"; b.pattern.elapsed=1.0
+	b._car_transition(vp,gy,p); b.tick(0)
+	check(e.anim.animation in ["reverse","attack"] and e.anim.frame==3 and e.anim.flip_h,"후진은 뒷범퍼가 앞서는 타격 자세")
 	world.queue_free();await process_frame
 	print("BOSS TIMING ","OK" if failures==0 else "FAIL"," failures=",failures)
 	await preload("res://tools/qa/finish.gd").finish(self,0 if failures==0 else 1)
