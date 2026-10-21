@@ -7,11 +7,14 @@ extends Control
 const DEBOUNCE := 0.35   # 한 번 탭이 두 번 먹는 것 방지(쿨다운 아님 - 재고로 제한)
 
 var _cd := [0.0, 0.0, 0.0]
+var _carried := {}
 var used = Callable()   # (선택) 사용 알림 콜백
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for id in GameState.item_slots:
+		_carried[id] = mini(5, int(GameState.inventory.get(id,0)))
 
 
 func _process(delta: float) -> void:
@@ -46,15 +49,33 @@ func _use(slot: int) -> void:
 	if slot < 0 or slot >= 3 or _cd[slot] > 0.0:
 		return
 	var id: String = GameState.item_slots[slot]
-	if id == "" or int(GameState.inventory.get(id, 0)) <= 0:
+	if id == "" or remaining(id) <= 0:
 		return
 	var player := get_tree().get_first_node_in_group("player")
 	if player == null:
 		return
 	match id:
 		"bandage":     player.heal(30.0)
+		"milk":        player.heal(70.0)
 		"anchovy":     player.apply_atk_buff(8.0)
 		"firecracker": player.aoe_damage(60.0)
+		"bomb":        player.aoe_damage(120.0)
+		"pepper":
+			for e in get_tree().get_nodes_in_group("enemies"):
+				if not e.dead:
+					e.apply_slow(5.0,0.5)
+			Fx.burst("steam", player.position + Vector2(120,-70),0.8,45)
+		"mousetrap":
+			var trap := preload("res://scripts/mousetrap.gd").new()
+			trap.position = Vector2(player.position.x + 120,Layout.ground_y())
+			player.get_parent().add_child(trap)
 		_:             return
 	GameState.inventory[id] = int(GameState.inventory[id]) - 1
+	_carried[id] = int(_carried.get(id,0)) - 1
 	_cd[slot] = DEBOUNCE
+	if GameState.mode != "dev":
+		GameState.save_game()
+
+
+func remaining(id: String) -> int:
+	return mini(int(_carried.get(id,0)),int(GameState.inventory.get(id,0)))

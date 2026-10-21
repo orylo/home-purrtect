@@ -33,6 +33,7 @@ func _build() -> void:
 	add_child(bg)
 
 	_figure = FIG.new()
+	_figure.character = "pearl" if scene_file_path.ends_with("pearl.tscn") else "max"
 	_figure.size = Vector2(vp.x * 0.5, vp.y * 0.6)
 	_figure.position = Vector2(vp.x * 0.5 - _figure.size.x * 0.5, 8)
 	_figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -61,11 +62,16 @@ func _build() -> void:
 	_text_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel.add_child(_text_lbl)
 
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(panel.size.x * 0.58, 24)
+	scroll.size = Vector2(panel.size.x * 0.40,panel.size.y-40)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
 	_choice_box = VBoxContainer.new()
 	_choice_box.add_theme_constant_override("separation", 8)
-	_choice_box.position = Vector2(panel.size.x * 0.58, 24)
+	_choice_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_choice_box.size = Vector2(panel.size.x * 0.40, panel.size.y - 40)
-	panel.add_child(_choice_box)
+	scroll.add_child(_choice_box)
 
 
 func portrait(col: Color, mood: String) -> void:
@@ -81,6 +87,7 @@ func say(speaker: String, col: Color, text: String) -> void:
 ## items: Array of [label:String, fn:Callable]
 func choices(items: Array) -> void:
 	for c in _choice_box.get_children():
+		_choice_box.remove_child(c)
 		c.queue_free()
 	for it in items:
 		# 첫 항목 강조(cheese), 나머지 크림

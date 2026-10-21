@@ -18,9 +18,14 @@ func _input(event: InputEvent) -> void:
 
 
 func _ready() -> void:
+	if GameState.act1_complete() and not GameState.act1_ending_seen:
+		GameState.pending_event_stage = 20
+		get_tree().change_scene_to_file.call_deferred("res://scenes/event.tscn")
+		return
 	if GameState.mode != "dev":     # 개발 모드면 유지(홈에서 DEV 도구 사용)
 		GameState.mode = "player"
-	GameState.replaying = false     # 홈 복귀 = 파밍 세션 종료(안전망)
+	if GameState.replaying:
+		GameState.finish_replay()     # 파밍 중 포기해도 본편 진행으로 복귀
 	_build()
 
 
@@ -95,12 +100,20 @@ func _build() -> void:
 	_edge_scrim(false, dim_h)
 
 	# -- 아이콘 배치 = 목업 assets.png 좌표 그대로(배경과 같은 2520×1080·세로고정·가로중앙) --
-	var bg_sc := vp.y / 1080.0
+	var bg_sc := minf(vp.y / 1080.0, vp.x / 2520.0)
 	var bg_x0 := (vp.x - 2520.0 * bg_sc) * 0.5
 	var coach := []
 
 	# 우하단: 출격 → 전투
-	_icon_btn(ICON_SORTIE, bg_x0, bg_sc, MOCK["sortie"], func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
+	_icon_btn(ICON_SORTIE, bg_x0, bg_sc, MOCK["sortie"], func():
+		GameState.finish_replay()
+		get_tree().change_scene_to_file("res://scenes/stagemap.tscn" if GameState.act1_complete() else "res://scenes/main.tscn"))
+	_btn("지도 · 별점",Vector2(vp.x-220,vp.y-(1080.0-MOCK["sortie"].y+ICON_SORTIE.get_height()*0.5)*bg_sc-72),Vector2(192,56),"paper",Design.FS_BODY,func(): get_tree().change_scene_to_file("res://scenes/stagemap.tscn"))
+	if GameState.act1_complete():
+		var completed := Design.framed_plate("1막 클리어!  ·  ★을 모아 보세요", "body")
+		completed.position = Vector2(vp.x*0.5-240,Design.EDGE)
+		completed.size = Vector2(480,56)
+		add_child(completed)
 	# 좌상단: 알약 숫자칸 + 그 왼쪽 끝에 코인이 겹쳐 올라감(지도 제거 — 나중에 출격과 통합). 우상단 크기·스트로크 통일.
 	var tr_cy: float = MOCK["tr2"].y * bg_sc                       # 우상단 아이콘 세로 중심
 	var coin_h: float = ICON_TR2.get_height() * bg_sc             # 코인(우상단 아이콘 크기)
@@ -124,9 +137,9 @@ func _build() -> void:
 	ci.size = Vector2(coin_w, coin_h)
 	add_child(ci)
 	# 우상단 3(좌→우): 알림 / 메일 / 설정 — 셋 다 항상 노출
-	_icon_btn(ICON_TR1, bg_x0, bg_sc, MOCK["tr1"], func(): _toast_msg("알림 - 준비중"))
-	_icon_btn(ICON_TR2, bg_x0, bg_sc, MOCK["tr2"], func(): _toast_msg("메일 - 준비중"))
-	_icon_btn(ICON_TR3, bg_x0, bg_sc, MOCK["tr3"], func(): _toast_msg("배경음악 " + ("켜짐" if Music.toggle() else "꺼짐")))
+	_icon_btn(ICON_TR1, bg_x0, bg_sc, MOCK["tr1"], _show_help)
+	_icon_btn(ICON_TR2, bg_x0, bg_sc, MOCK["tr2"], _show_bag)
+	_icon_btn(ICON_TR3, bg_x0, bg_sc, MOCK["tr3"], _show_settings)
 	# 좌하단: 전투 준비(해금 1-3)
 	if GameState.cleared_stages.has(3):
 		var ppr := _icon_btn(ICON_PREP, bg_x0, bg_sc, MOCK["prep"], func(): get_tree().change_scene_to_file("res://scenes/select.tscn"))
@@ -139,10 +152,16 @@ func _build() -> void:
 	var pearl_pos := Vector2(E, vp.y * 0.42)
 	var max_pos := Vector2(E, vp.y * 0.42 + npc_sz.y + 14.0)
 	if GameState.cleared_stages.has(5):
-		_btn("펄", pearl_pos, npc_sz, "paper", Design.FS_TITLE, func(): get_tree().change_scene_to_file("res://scenes/pearl.tscn"))
+		var pearl_button := _btn("펄", pearl_pos, npc_sz, "paper", Design.FS_TITLE, func(): get_tree().change_scene_to_file("res://scenes/pearl.tscn"))
+		pearl_button.icon = preload("res://scripts/act1_art.gd").portrait("pearl")
+		pearl_button.expand_icon = true
+		pearl_button.add_theme_constant_override("icon_max_width",48)
 		coach.append({"id": "pearl", "rect": Rect2(pearl_pos, npc_sz), "text": "펄에게 가면, 출격 전 축복을 하나 받을 수 있어요."})
 	if GameState.cleared_stages.has(7):
-		_btn("맥스", max_pos, npc_sz, "paper", Design.FS_TITLE, func(): get_tree().change_scene_to_file("res://scenes/maxtalk.tscn"))
+		var max_button := _btn("맥스", max_pos, npc_sz, "paper", Design.FS_TITLE, func(): get_tree().change_scene_to_file("res://scenes/maxtalk.tscn"))
+		max_button.icon = preload("res://scripts/act1_art.gd").portrait("max")
+		max_button.expand_icon = true
+		max_button.add_theme_constant_override("icon_max_width",48)
 		coach.append({"id": "max", "rect": Rect2(max_pos, npc_sz), "text": "맥스의 상점에서 물건을 사고 장비를 만들 수 있어요."})
 		if GameState.cleared_stages.has(9):
 			coach.append({"id": "skill", "rect": Rect2(max_pos, npc_sz), "text": "이제 맥스가 '스킬'도 팔아요. 사서 장착하면 전투 중 쓸 수 있어요."})
@@ -209,7 +228,7 @@ func _show_bag() -> void:
 		vb.add_child(Design.label("   (없음 - 전투에서 침입자 처치 시 드랍)", "caption", Design.PAPER_DEEP.darkened(0.2)))
 	_bag_section(vb, "◆ 소모품")
 	var any_item := false
-	for id in ["bandage", "anchovy", "firecracker"]:
+	for id in GameState.CONSUMABLES:
 		var n: int = int(GameState.inventory.get(id, 0))
 		if n > 0:
 			any_item = true
@@ -427,7 +446,8 @@ const MOCK := {  # 목업 내 각 아이콘 중심(2520×1080) — 템플릿 매
 func _icon_btn(tex: Texture2D, bg_x0: float, bg_sc: float, mc: Vector2, fn: Callable) -> Rect2:
 	var w := tex.get_width() * bg_sc
 	var h := tex.get_height() * bg_sc
-	var pos := Vector2(bg_x0 + mc.x * bg_sc - w * 0.5, mc.y * bg_sc - h * 0.5)
+	var cy := get_viewport_rect().size.y - (1080.0-mc.y)*bg_sc if mc.y>540 else mc.y*bg_sc
+	var pos := Vector2(bg_x0 + mc.x * bg_sc - w * 0.5, cy - h * 0.5)
 	var b := TextureButton.new()
 	b.texture_normal = tex
 	b.ignore_texture_size = true
@@ -480,6 +500,8 @@ func _coach_find(arr: Array, id: String):
 
 
 func _show_coachmark(c: Dictionary) -> void:
+	if not is_inside_tree():
+		return
 	var vp := get_viewport().get_visible_rect().size
 	var rect: Rect2 = c["rect"]
 	var center := rect.position + rect.size * 0.5
@@ -509,6 +531,8 @@ func _show_coachmark(c: Dictionary) -> void:
 	var tip := Design.tooltip(String(c["text"]), 320.0)
 	ov.add_child(tip)
 	await get_tree().process_frame
+	if not is_inside_tree() or not is_instance_valid(tip):
+		return
 	var ts := tip.size
 	var on_left: bool = center.x < vp.x * 0.5
 	var tx: float = (rect.position.x + rect.size.x + 18.0) if on_left else (rect.position.x - ts.x - 18.0)
@@ -688,3 +712,47 @@ func _commafy(n: int) -> String:
 		if c % 3 == 0 and i > 0:
 			out = "," + out
 	return out
+
+
+func _info_panel(title: String) -> VBoxContainer:
+	var vp := get_viewport_rect().size
+	var overlay := ColorRect.new()
+	overlay.color = Color(Design.INK,0.7)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(overlay)
+	var panel := Panel.new()
+	panel.position = Vector2(vp.x*0.5-400,80)
+	panel.size = Vector2(800,vp.y-160)
+	panel.add_theme_stylebox_override("panel",Design.panel_box())
+	overlay.add_child(panel)
+	var rows := VBoxContainer.new()
+	rows.position=Vector2(32,32)
+	rows.size=panel.size-Vector2(64,64)
+	rows.add_theme_constant_override("separation",Design.GAP)
+	panel.add_child(rows)
+	rows.add_child(Design.label(title,"title",Design.INK))
+	var close := Design.button("닫기","paper",Design.FS_BODY)
+	close.custom_minimum_size.y=52
+	close.pressed.connect(overlay.queue_free)
+	rows.add_child(close)
+	rows.move_child(close,0)
+	return rows
+func _show_help() -> void:
+	var rows := _info_panel("보안관 수첩")
+	for text in ["이동: 방향키 / A·D / 화면 왼쪽 조이스틱", "점프: Space / W / 조이스틱을 짧게 탭", "근접: K / 주먹 버튼   ·   원거리: L / 사격 버튼", "소지품: 1·2·3   ·   동료: 4   ·   스킬: U·I·O·P", "보스가 예고하면 피하고, 멈추면 반격하세요.", "지도에서 지난 판에 재도전하고 별점 보상을 받으세요."]:
+		var line := Design.label(text,"body",Design.INK)
+		line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		rows.add_child(line)
+func _show_settings() -> void:
+	var rows := _info_panel("설정")
+	var music := Design.button("배경음악: 켜짐" if GameState.bgm_enabled else "배경음악: 꺼짐","paper",Design.FS_BODY)
+	music.pressed.connect(func():
+		var on := Music.toggle()
+		music.text="배경음악: 켜짐" if on else "배경음악: 꺼짐")
+	rows.add_child(music)
+	var voice := Design.button("대화 소리: 켜짐" if GameState.voice_enabled else "대화 소리: 꺼짐","paper",Design.FS_BODY)
+	voice.pressed.connect(func():
+		GameState.voice_enabled=not GameState.voice_enabled
+		voice.text="대화 소리: 켜짐" if GameState.voice_enabled else "대화 소리: 꺼짐"
+		if GameState.mode!="dev": GameState.save_game())
+	rows.add_child(voice)

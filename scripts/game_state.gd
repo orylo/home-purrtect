@@ -8,7 +8,7 @@ signal enemy_killed   # 적 처치 시(스테이지 이벤트 트리거용). ene
 ##   X(메이저): 출시·대폭 변경급 / Y(마이너): 장기 큰 이벤트·막 완성 단위(0.1.0=1막 완전 완성)
 ##   Z(패치): 자잘한 모든 업데이트마다 +1, 99에서 안 넘어가고 100으로 계속(0.0.99 → 0.0.100).
 ##   1.0.0 = 3막까지 완성 첫 정식 출시.
-const BUILD := "0.0.198"
+const BUILD := "0.0.199"
 
 
 ## 코드로 직접 그리는 텍스트(데미지 숫자·WASD 등)도 서울알림체를 쓰도록 전역 기본 폰트 지정
@@ -35,7 +35,7 @@ func set_language(code: String) -> void:
 ## --- 개발 게이트 ---  출시 빌드 만들 때 false 또는 OS.has_feature("dev")로 교체
 const DEV := true
 func is_dev() -> bool:
-	return DEV
+	return DEV and OS.is_debug_build()
 
 ## 진행 자동 저장/이어하기 - 플레이어 모드 진행을 user://save.json에 저장(개발자 모드는 저장 안 함).
 ##   true = 새로고침·재방문해도 이어하기. (개발자 모드 테스트는 항상 개발자 메뉴로 설정해 진입)
@@ -49,6 +49,8 @@ var cheats := {"godmode": false, "enemy_oneshot": false, "enemy_count_mult": 1.0
 var coins: int = 0                 # 재화(상점 시스템 때 사용)
 var bgm_enabled: bool = true       # 배경음악 켜짐(홈 [설정] 토글, Music 오토로드가 읽음)
 var voice_enabled: bool = true     # NPC 재잘거림 보이스 켜짐(VoiceBlip이 읽음, 사운드 옵션)
+var story_rewards_claimed: Array = []
+var act1_ending_seen := false
 var prologue_seen: bool = false    # 프롤로그 컷씬 봤는지(다시보기/기록용 - 자동재생 게이트는 아님)
 var prologue_return: String = "start"  # 프롤로그 끝난 뒤 갈 곳(임시·비저장): 새 게임=「home」 / 다시보기=「start」
 var coachmark_seen: Array = []     # 홈 코치마크 본 항목 id 목록(1회성, 예: "prep"/"pearl"/"max")
@@ -106,6 +108,8 @@ func grade_mats(job: String) -> Dictionary:
 
 func can_craft_grade(job: String) -> bool:
 	var ng := next_grade(job)
+	if stage_major == 1 and (ng > 2 or (stage_minor <= 19 and not cleared_stages.has(19))):
+		return false
 	if ng < 2 or coins < craft_grade_cost(job):
 		return false
 	var mats := grade_mats(job)
@@ -175,6 +179,8 @@ func consumable_price(id: String) -> int:
 	return int(CONSUMABLES.get(id, {}).get("price", 0))
 
 func can_buy_consumable(id: String) -> bool:
+	if id == "mousetrap" and stage_minor <= 9 and not cleared_stages.has(9):
+		return false
 	return CONSUMABLES.has(id) and coins >= consumable_price(id)
 
 func buy_consumable(id: String) -> bool:
@@ -358,7 +364,7 @@ func craft_job(job: String) -> bool:
 	return true
 
 ## --- 스킬 시스템 (로드맵 5단계, 시스템밸런스 §4.2·§2.4·§2.2) ---
-## order: 1번째(1-9,250) / 2번째(1-15,500) / 3번째(2막 라쿤,1000·Lv3 슬롯)
+## order: 1번째(1-9,250) / 2번째(1-15,500) / 3번째(1-17,1000). 1막 슬롯은 2칸.
 ## scaled: 데미지·수치가 Lv 배율(§2.2)을 받는지. cd: 쿨타임(초). base: Lv1 수치값.
 ## kind: 전투 발동 종류(combat). dur/pct 등은 Lv 불변(§규칙C).
 const SKILLS := {
@@ -393,15 +399,16 @@ func skill_slots(job: String = "") -> int:
 func owns_skill(id: String) -> bool:
 	return owned_skills.has(id)
 
-## 1막 구매 가능: 보유 직업 스킬 + 미보유 + order≤2(3번째는 2막) + 코인 충분
+## 보유 직업, 미보유 스킬, 만남 스테이지 통과, 코인 충분.
 func can_buy_skill(id: String) -> bool:
 	if not SKILLS.has(id) or owns_skill(id):
 		return false
 	var s: Dictionary = SKILLS[id]
 	if not is_job_unlocked(s["job"]):
 		return false
-	if int(s["order"]) >= 3:
-		return false   # 3번째 스킬 = 2막 라쿤(미판매)
+	var unlock_stage: int = [9, 15, 17][int(s["order"]) - 1]
+	if stage_minor <= unlock_stage and not cleared_stages.has(unlock_stage):
+		return false
 	return coins >= int(s["price"])
 
 func buy_skill(id: String) -> bool:
@@ -477,6 +484,8 @@ func owns_companion(id: String) -> bool:
 ## 1막 구매 가능: 미보유 + 코인 충분 (기획상 meet 이벤트 후지만, 상점이 테스트 상시노출이라 코인만 게이팅)
 func can_buy_companion(id: String) -> bool:
 	if not COMPANIONS.has(id) or owns_companion(id):
+		return false
+	if stage_minor <= int(COMPANIONS[id]["meet"]) and not cleared_stages.has(int(COMPANIONS[id]["meet"])):
 		return false
 	return coins >= int(COMPANIONS[id]["price"])
 
@@ -587,6 +596,8 @@ func award_stage_clear(stars: int = 1) -> int:
 	if cleared_stages.has(stage_minor):
 		return 0
 	cleared_stages.append(stage_minor)
+	if stage_minor == 9:
+		inventory["mousetrap"] = int(inventory.get("mousetrap",0)) + 1
 	var base := 20 + 5 * stage_minor
 	if stage_minor == 10:
 		base += 100
@@ -718,6 +729,7 @@ func clear_event_for(stage: int) -> String:
 		10: return "중간보스 펑거스를 물리쳤다!"
 		13: return "비둘기 동료를 만났다.\n(동료 시스템은 준비 중)"
 		15: return "두 번째 스킬을 살 수 있게 됐다!"
+		17: return "세 번째 스킬 판매 시작! 세 가지 중 두 가지를 골라 장착하세요."
 		16: return "치와와 동료를 만났다.\n(동료 시스템은 준비 중)"
 		19: return "직업 2등급(떠오르는) 제작이 열렸다!\n맥스 상점에서 상위 등급 직업을 만들 수 있어."
 		20: return "최종보스 큰 뱀을 물리쳤다! 1막 클리어!"
@@ -747,7 +759,8 @@ func _check_stage_unlocks() -> void:
 	if stage_minor >= 4:                          # 1-3 클리어 → 보안관 "지급"(1등급 보유)
 		if not unlocked_jobs.has("sheriff"):
 			unlocked_jobs.append("sheriff")
-		_add_grade("sheriff", 1)
+		if not owns_job("sheriff"):
+			_add_grade("sheriff", 1)
 	if stage_minor >= 8:                          # 1-7 클리어 → 메이드·음악가
 		if not unlocked_jobs.has("maid"):
 			unlocked_jobs.append("maid")
@@ -761,8 +774,12 @@ func stage_label() -> String:
 
 
 ## 다음 스테이지로(클리어 시) - 도달 스테이지에 맞춰 직업 해금
+func act1_complete() -> bool:
+	return cleared_stages.has(20)
+
+
 func advance_stage() -> void:
-	stage_minor += 1
+	stage_minor = mini(stage_minor + 1, 20)
 	_check_stage_unlocks()
 
 
@@ -800,8 +817,17 @@ func new_game() -> void:
 		save_game()
 
 func reset_progress() -> void:
+	act1_ending_seen = false
+	story_rewards_claimed = []
+	stage_stars = {}
+	allstar_claimed = []
+	coachmark_seen = []
 	stage_major = 1
 	stage_minor = 1
+	replaying = false
+	mode = "player"
+	difficulty = 1.0
+	cheats = {"godmode": false, "enemy_oneshot": false, "enemy_count_mult": 1.0}
 	unlocked_jobs = ["base"]
 	cleared_stages = []
 	selected_job = "base"
@@ -907,11 +933,11 @@ func job_stats() -> Dictionary:
 # ============================================================
 #  진행 저장 (플레이어 모드 전용) - user://save.json
 # ============================================================
-const SAVE_PATH := "user://save.json"
+var SAVE_PATH: String = "user://qa/act1_smoke_%d.json" % OS.get_process_id() if "--smoke" in OS.get_cmdline_user_args() else "user://save.json"
 
 func save_game() -> void:
 	var data := {
-		"stage_major": stage_major, "stage_minor": stage_minor,
+		"stage_major": stage_major, "stage_minor": frontier_stage() if replaying else stage_minor,
 		"unlocked_jobs": unlocked_jobs, "coins": coins,
 		"cleared_stages": cleared_stages,
 		"selected_job": selected_job,   # 마지막 장착 직업
@@ -928,11 +954,14 @@ func save_game() -> void:
 		"selected_blessing": selected_blessing,
 		"bgm_enabled": bgm_enabled,              # 배경음악 켜짐 여부
 		"voice_enabled": voice_enabled,          # NPC 재잘거림 보이스 켜짐 여부
+		"story_rewards_claimed": story_rewards_claimed,
+		"act1_ending_seen": act1_ending_seen,
 		"prologue_seen": prologue_seen,          # 프롤로그 봤는지
 		"coachmark_seen": coachmark_seen,        # 홈 코치마크 본 항목
 		"stage_stars": stage_stars,              # 스테이지 별 최고기록
 		"allstar_claimed": allstar_claimed,      # 구간 올스타 보상 지급 플래그
 	}
+	DirAccess.make_dir_recursive_absolute(SAVE_PATH.get_base_dir())
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(data))
@@ -947,11 +976,14 @@ func load_game() -> void:
 	var data = JSON.parse_string(f.get_as_text())
 	f.close()
 	if typeof(data) == TYPE_DICTIONARY:
+		replaying = false
 		stage_major = int(data.get("stage_major", 1))
-		stage_minor = int(data.get("stage_minor", 1))
+		stage_minor = clampi(int(data.get("stage_minor", 1)), 1, 20)
 		coins = int(data.get("coins", 0))
 		bgm_enabled = bool(data.get("bgm_enabled", true))
 		voice_enabled = bool(data.get("voice_enabled", true))
+		story_rewards_claimed = data.get("story_rewards_claimed",[]) if typeof(data.get("story_rewards_claimed",[]))==TYPE_ARRAY else []
+		act1_ending_seen = bool(data.get("act1_ending_seen",false))
 		prologue_seen = bool(data.get("prologue_seen", false))
 		coachmark_seen = []
 		var cms = data.get("coachmark_seen", [])
@@ -992,6 +1024,8 @@ func load_game() -> void:
 		if typeof(og) == TYPE_DICTIONARY:
 			for k in og.keys():
 				var arr: Array = []
+				if typeof(og[k]) != TYPE_ARRAY or not JOB_STATS.has(String(k)):
+					continue
 				for g in og[k]:
 					var gi := clampi(int(g), 1, 5)
 					if not arr.has(gi):
@@ -1005,12 +1039,15 @@ func load_game() -> void:
 				for k in jl.keys():
 					var lv := clampi(int(jl[k]), 1, 5)
 					owned_grades[String(k)] = range(1, lv + 1)
+		_check_stage_unlocks()
 		if not owns_job("base"):
 			owned_grades["base"] = [1]
 		# 장착 직업이 미보유면 맨몸으로
 		if not owns_job(selected_job):
 			selected_job = "base"
 		equipped_grade = clampi(int(data.get("equipped_grade", maxi(1, top_grade(selected_job)))), 1, 5)
+		if not (owned_grades.get(selected_job, []) as Array).has(equipped_grade):
+			equipped_grade = maxi(1, top_grade(selected_job))
 		# 소모품 보유 복원
 		var inv = data.get("inventory", {})
 		if typeof(inv) == TYPE_DICTIONARY:
@@ -1065,3 +1102,13 @@ func reset_save() -> void:
 		DirAccess.remove_absolute(SAVE_PATH)
 	reset_progress()
 	coins = 0
+
+
+func claim_pearl_intro() -> void:
+	if story_rewards_claimed.has("pearl_pebble"):
+		return
+	if mat_count("gem_pebble") > 0:
+		donate_gem("gem_pebble")
+	story_rewards_claimed.append("pearl_pebble")
+	if mode != "dev":
+		save_game()

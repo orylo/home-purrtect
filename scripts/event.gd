@@ -7,6 +7,18 @@ func _ready() -> void:
 	var stage: int = GameState.pending_event_stage
 	GameState.pending_event_stage = 0
 	var txt: String = GameState.clear_event_for(stage)
+	if stage in [10,20]:
+		Music.set_override("menu")
+		var story := preload("res://scripts/story_player.gd").new()
+		add_child(story)
+		await story.play(preload("res://scripts/story_content.gd").FUNGUS_END if stage==10 else preload("res://scripts/story_content.gd").ACT1_END)
+		story.queue_free()
+		if stage == 20:
+			GameState.act1_ending_seen = true
+		if GameState.mode != "dev":
+			GameState.save_game()
+		_continue()
+		return
 	if txt == "":
 		_continue()
 		return

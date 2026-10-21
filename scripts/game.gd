@@ -193,9 +193,32 @@ func _on_player_died() -> void:
 func _play_gameover_cutscene() -> void:
 	if not GameState.cheats.get("skip_events", false):   # DEV 이벤트스킵: 게임오버 컷씬 생략
 		await _play_cutscene(CUT_GAMEOVER)
-	# 같은 스테이지 재도전(보유 자산·코인·전리품 유지)
-	get_tree().paused = false
-	get_tree().change_scene_to_file("res://scenes/main.tscn")
+	var layer := CanvasLayer.new()
+	layer.layer=90
+	layer.process_mode=Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	var vp := get_viewport_rect().size
+	var panel := Panel.new()
+	panel.position=Vector2(vp.x*0.5-320,vp.y*0.5-140)
+	panel.size=Vector2(640,280)
+	panel.add_theme_stylebox_override("panel",Design.panel_box())
+	layer.add_child(panel)
+	var title := Design.label("한 번 더 지켜볼까요?","title",Design.INK)
+	title.position=Vector2(40,32)
+	panel.add_child(title)
+	var selected := [-1]
+	for i in 2:
+		var button := Design.button("다시 도전" if i==1 else "집으로","primary" if i==1 else "paper",Design.FS_TITLE)
+		button.position=Vector2(40+i*290,160)
+		button.size=Vector2(270,72)
+		button.pressed.connect(func():selected[0]=i)
+		panel.add_child(button)
+	while selected[0]<0:
+		await get_tree().process_frame
+	if selected[0]==0 and GameState.replaying:
+		GameState.finish_replay()
+	get_tree().paused=false
+	get_tree().change_scene_to_file("res://scenes/main.tscn" if selected[0]==1 else "res://scenes/home.tscn")
 
 
 # -- 전투 씬 내 컷씬(케이스 A 해금형: 1-3 보안관 / 1-5 펄 / 1-7 맥스) ----------
@@ -264,25 +287,13 @@ func _spawn_event_chars() -> void:
 
 
 func _make_char(label: String, col: Color, pos: Vector2, radius: float) -> Node2D:
-	var n := EventChar.new()
-	n.label = label
-	n.col = col
-	n.radius = radius
+	var id: String = preload("res://scripts/act1_art.gd").IDS.get(label,"pearl")
+	var n := preload("res://scripts/act1_art.gd").actor(id,radius*4.5)
 	n.position = pos
 	add_child(n)
 	return n
 
 
-class EventChar extends Node2D:
-	var label := ""
-	var col := Color.WHITE
-	var radius := 32.0
-	func _draw() -> void:
-		draw_circle(Vector2(0, radius * 0.18), radius * 1.05, Color(0, 0, 0, 0.22))   # 옅은 그림자
-		draw_circle(Vector2.ZERO, radius, col)
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 40, Color(0.14, 0.12, 0.10), 3.0, true)
-		var f := preload("res://assets/fonts/SBAggro-Medium.ttf")
-		draw_string(f, Vector2(-radius, -radius - 10.0), label, HORIZONTAL_ALIGNMENT_CENTER, radius * 2.0, 22, Color(1, 1, 1))
 
 
 func _on_inscene_event() -> void:
@@ -320,6 +331,7 @@ func _event_crate() -> void:
 
 ## 1-5 펄: 치즈가 화면 맨 왼쪽으로 걸어가 → 창가 펄을 줌인 → 컷씬.
 func _event_pearl() -> void:
+	GameState.claim_pearl_intro()
 	var vp := get_viewport_rect().size
 	await _walk_cat_to(vp.x * 0.16)
 	await get_tree().create_timer(0.3).timeout
@@ -361,6 +373,9 @@ func _walk_cat_to(x: float) -> void:
 ## ★화면 전체(배경+치즈) 줌인. 배경은 CanvasLayer라 Camera2D가 안 먹음 →
 ##   현재 렌더 프레임을 통째로 캡처해 focus(화면좌표) 기준으로 확대.
 func _zoom_and_cutscene(focus: Vector2, pages: Array, voice: String = "") -> void:
+	if DisplayServer.get_name() == "headless":
+		await _play_cutscene(pages,voice)
+		return
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var img := get_viewport().get_texture().get_image()
@@ -385,107 +400,9 @@ func _zoom_and_cutscene(focus: Vector2, pages: Array, voice: String = "") -> voi
 	await _play_cutscene(pages, voice)
 
 
-## 컷씬 화자(voice) → 대화창 이름·초상화 색(스프라이트 없는 NPC 플레이스홀더 색).
-const CUT_VOICE_NAME := {"pearl": "펄", "max": "맥스"}
-const CUT_VOICE_COL := {"pearl": Color(0.95, 0.55, 0.78), "max": Color(0.72, 0.52, 0.32)}
-
-## 다중 페이지 컷씬(플레이스홀더) - 각 페이지 = {"img": 그림 설명, "line": 대사}. 탭으로 넘김.
-##   voice = NPC 재잘 보이스 프로필("pearl"/"max"/""=무음). 화자가 한 명일 때 전 페이지 동일.
 func _play_cutscene(pages: Array, voice: String = "") -> void:
-	for i in pages.size():
-		var p: Dictionary = pages[i]
-		# sys = 화자 아닌 줄(시스템 알림·내레이션 통합) → 초상화/이름표 없음·가운데 정렬·시스템 음색.
-		var is_sys: bool = bool(p.get("sys", false))
-		var pv: String = "system" if is_sys else String(p.get("voice", voice))   # 페이지별 voice(예: 게임오버 골드) > 컷씬 기본 voice
-		await _cut_page(String(p.get("img", "")), String(p.get("line", "")), i + 1, pages.size(), pv, is_sys)
-
-
-## 컷씬 한 페이지: 어두운 바탕 + 회색 "이미지 플레이스홀더([그림] 설명)" + 대사 + 페이지수 + 탭.
-func _cut_page(img: String, line: String, idx: int, total: int, voice: String = "", sys: bool = false) -> void:
-	line = Design.sentence_breaks(line)   # 대체로 한 줄에 한 문장(한글)
-	var vp := get_viewport_rect().size
-	var layer := CanvasLayer.new()
-	layer.layer = 80
-	layer.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(layer)
-	var dim := ColorRect.new()
-	dim.color = Color(0.05, 0.04, 0.03, 0.95)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(dim)
-	# 회색 이미지 플레이스홀더(중앙 상단) + 그릴 그림 설명
-	var iw := vp.x * 0.72
-	var ih := vp.y * 0.44
-	var box := ColorRect.new()
-	box.color = Color(0.34, 0.33, 0.31)
-	box.position = Vector2((vp.x - iw) * 0.5, vp.y * 0.08)
-	box.size = Vector2(iw, ih)
-	layer.add_child(box)
-	var imglbl := Label.new()
-	imglbl.add_theme_font_override("font", FONT)
-	imglbl.add_theme_font_size_override("font_size", 24)
-	imglbl.add_theme_color_override("font_color", Color(0.93, 0.91, 0.87))
-	imglbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	imglbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	imglbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	imglbl.text = "[ 그림 ]\n" + img
-	imglbl.position = box.position + Vector2(28.0, 0.0)
-	imglbl.size = Vector2(iw - 56.0, ih)
-	layer.add_child(imglbl)
-	# 페이지 카운터(우상단)
-	var pc := Label.new()
-	pc.add_theme_font_override("font", FONT)
-	pc.add_theme_font_size_override("font_size", 20)
-	pc.add_theme_color_override("font_color", Color("D4912A"))
-	pc.text = "%d / %d" % [idx, total]
-	pc.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	pc.size = Vector2(120.0, 26.0)
-	pc.position = Vector2(vp.x - 150.0, 28.0)
-	layer.add_child(pc)
-	# -- 대화창 = 공용 DialoguePanel -- ★대사 있을 때만(무대사 장면은 대화창 미노출).
-	#   sys=시스템 알림: 초상화·이름표 없이 박스 전체폭 가운데 정렬(화자 대사와 분리).
-	var tlbl: Label = null
-	if line != "":
-		var portrait: Texture2D = null
-		if not sys and CUT_VOICE_COL.has(voice):
-			portrait = DialoguePanel.solid_portrait(CUT_VOICE_COL[voice])
-		var dp := DialoguePanel.build(layer, vp, portrait)
-		dp["name_lbl"].text = "" if sys else String(CUT_VOICE_NAME.get(voice, ""))
-		dp["text_lbl"].text = line
-		tlbl = dp["text_lbl"]
-		if sys:
-			var sbox: Control = dp["box"]
-			tlbl.position = Vector2(24.0, 18.0)
-			tlbl.size = Vector2(sbox.size.x - 48.0, sbox.size.y - 64.0)
-			tlbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			tlbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	# 탭(전체) - 타이핑 중이면 스킵, 아니면 다음
-	var tap := Button.new()
-	tap.flat = true
-	tap.focus_mode = Control.FOCUS_NONE
-	tap.set_anchors_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(tap)
-	var typing := [false]
-	var done := [false]
-	tap.pressed.connect(func() -> void:
-		if typing[0]:
-			typing[0] = false          # 타이핑 중 탭 = 스킵(전체표시)
-		else:
-			done[0] = true)            # 그 외 탭 = 다음 페이지
-	# 보이스 있으면 한 글자씩 표시 + 재잘 블립(대화창 있을 때만)
-	if tlbl != null and voice != "" and VoiceBlip.VOICE_PROFILES.has(voice) and line != "":
-		typing[0] = true
-		VoiceBlip.reset(voice)
-		tlbl.visible_characters = 0
-		var n := line.length()
-		var dt := VoiceBlip.char_sec(voice)
-		var k := 0
-		while k < n and typing[0]:
-			tlbl.visible_characters = k + 1
-			VoiceBlip.blip(voice, line[k], k, n)
-			k += 1
-			await get_tree().create_timer(dt, true).timeout
-		tlbl.visible_characters = -1
-		typing[0] = false
-	while not done[0]:
-		await get_tree().process_frame
-	layer.queue_free()
+	var story := preload("res://scripts/story_player.gd").new()
+	story.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(story)
+	await story.play(pages,voice)
+	story.queue_free()

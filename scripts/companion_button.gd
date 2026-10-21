@@ -73,11 +73,10 @@ func _summon(id: String) -> void:
 func _dove_actor() -> void:
 	var vp := get_viewport_rect().size
 	var gy := Layout.ground_y()
-	var bird := ColorRect.new()
-	bird.color = Color(0.8, 0.85, 0.95); bird.size = Vector2(44, 26)
-	bird.position = Vector2(vp.x * 0.18, gy - 360)
+	var bird := preload("res://scripts/act1_art.gd").actor("dove",100,"fly")
+	bird.position = Vector2(vp.x*0.18,gy-260)
 	add_child(bird)
-	create_tween().tween_property(bird, "position:x", vp.x * 0.82, 0.8).finished.connect(bird.queue_free)
+	create_tween().tween_property(bird,"position:x",vp.x*0.82,0.8).finished.connect(bird.queue_free)
 	for i in range(4):
 		var d := ColorRect.new()
 		d.color = Color(0.5, 0.4, 0.25); d.size = Vector2(13, 13)
@@ -90,11 +89,11 @@ func _dove_actor() -> void:
 func _dog_actor() -> void:
 	var vp := get_viewport_rect().size
 	var gy := Layout.ground_y()
-	var dog := ColorRect.new()
-	dog.color = Color(0.86, 0.7, 0.5); dog.size = Vector2(72, 48)
-	dog.position = Vector2(-90, gy - 48)
+	var dog := preload("res://scripts/act1_art.gd").actor("chihuahua",110,"run")
+	dog.position = Vector2(-90,gy)
 	add_child(dog)
-	create_tween().tween_property(dog, "position:x", vp.x + 90, 0.55).finished.connect(dog.queue_free)
+	create_tween().tween_property(dog,"position:x",vp.x+90,0.7).finished.connect(dog.queue_free)
+
 
 
 ## 살아있는 적 (ground_only=true면 공중 제외)

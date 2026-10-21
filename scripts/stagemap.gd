@@ -125,6 +125,10 @@ func _make_cell(n: int, pos: Vector2, sz: Vector2) -> void:
 
 	if cleared:
 		cell.pressed.connect(func(): _replay(n))
+	elif n == GameState.frontier_stage() and not GameState.act1_complete():
+		cell.pressed.connect(func():
+			GameState.finish_replay()
+			get_tree().change_scene_to_file("res://scenes/main.tscn"))
 	else:
 		cell.disabled = true   # 미클리어 = 잠금(흐림, 비활성)
 
@@ -163,7 +167,7 @@ func _make_cell(n: int, pos: Vector2, sz: Vector2) -> void:
 		hint.size = Vector2(sz.x, 22); hint.position = Vector2(0, sz.y - 28.0)
 		cell.add_child(hint)
 	else:
-		var lock := Design.label("잠김", "caption", Design.PAPER_DEEP)
+		var lock := Design.label("도전하기" if n==GameState.frontier_stage() and not GameState.act1_complete() else "잠김", "caption", Design.PAPER_DEEP)
 		lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		lock.size = Vector2(sz.x, 24); lock.position = Vector2(0, sz.y * 0.54)

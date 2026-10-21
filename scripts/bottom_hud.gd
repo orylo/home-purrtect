@@ -7,7 +7,7 @@ const UI_FONT := preload("res://assets/fonts/SBAggro-Medium.ttf")
 ## 좌표는 Layout.bottom_row()가 그림·입력 공유로 계산.
 
 ## 소모품 짧은 이름(아이템칸 표시용)
-const SHORT := {"bandage": "붕대", "anchovy": "멸치", "firecracker": "폭죽"}
+const SHORT := {"milk":"우유","bomb":"폭탄","pepper":"후추","mousetrap":"쥐덫","bandage": "붕대", "anchovy": "멸치", "firecracker": "폭죽"}
 ## 동료 짧은 이름(동료칸 표시용)
 const COMP_SHORT := {"dove": "비둘기", "chihuahua": "치와와"}
 ## 스킬 짧은 이름(스킬칸 표시용)
@@ -55,7 +55,7 @@ func _draw() -> void:
 		if id == "":
 			_label(font, 17, "비었음", items[i], Color(TXT, 0.45))
 		else:
-			var n: int = int(GameState.inventory.get(id, 0))
+			var n: int = $"../ItemButton".remaining(id)
 			var col := TXT if n > 0 else Color(TXT, 0.4)
 			_label(font, 18, SHORT.get(id, "?") + "\n×" + str(n), items[i], col)
 

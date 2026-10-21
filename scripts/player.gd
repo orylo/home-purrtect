@@ -330,6 +330,10 @@ func _physics_process(delta: float) -> void:
 	var want_jump := Input.is_action_just_pressed("jump")
 	if Touch.consume_jump():
 		want_jump = true
+	if want_jump and on_ground and _jump_state == "" and _committed_anim in ["shoot","melee"]:
+		_committed_anim = ""
+		_melee_pending = -1.0
+		_ranged_pending = -1.0
 	if on_ground and _jump_state == "" and _sit_phase == "" and _committed_anim == "" and want_jump:
 		_jump_state = "prep"
 		_jump_prep_timer = JUMP_PREP_TIME
@@ -454,7 +458,7 @@ func _push_blocking_enemies() -> void:
 ## --- 공격 (근접/원거리 버튼 분리. 누르는 동안 attack_interval마다 발동) ---
 ##   근접 버튼(터치 / 키 K) → 근접 / 원거리 버튼(터치 / 키 L) → 원거리. 둘 다면 근접 우선.
 func _handle_attack() -> void:
-	if _sit_phase != "":
+	if _sit_phase != "" or _jump_state in ["prep","land"]:
 		return   # 앉은 중엔 공격 안 함
 	if _fire_timer > 0.0:
 		return

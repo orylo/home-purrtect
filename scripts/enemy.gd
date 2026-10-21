@@ -21,6 +21,8 @@ const AIR_HEIGHT := 230.0   # 공중 적이 떠 있는 높이(px)
 const STAGE_ENTER_MARGIN := 100.0   # 원거리 적은 화면 우측에서 이만큼 안으로 들어와야 멈춰 발사(스폰 밖 정지 방지)
 ## 침입자별 SpriteFrames(검은 계열은 회색 프레임 재사용 + 어둡게 모듈레이트)
 const ENEMY_FRAMES := {
+	"boss_fungus": "res://assets/act1/fungus_car/fungus_car_frames.tres",
+	"boss_snake": "res://assets/act1/snake/snake_frames.tres",
 	"gray":          "res://assets/sprites/enemies/gray/gray_frames.tres",
 	"gray_roller":   "res://assets/sprites/enemies/gray_roller/gray_roller_frames.tres",
 	"gray_thrower":  "res://assets/sprites/enemies/gray_thrower/gray_thrower_frames.tres",
@@ -46,6 +48,7 @@ const FOOT_NUDGE := {"spider": 0.14}
 ## 발 그림자 보정 - 스프라이트별 [발 중심 x(프레임px·중심기준), 발 반폭(프레임px)]. ×스프라이트배율 = 화면px.
 ##   그림자를 실제 발 footprint에 맞춤(좌우 쏠림·폭 보정). 미등록 적=기본(중심·_body_r). black=gray 프레임 재사용.
 const SHADOW_FOOT := {
+	"boss_fungus": [-12.5,167.5], "boss_snake": [-9.0,188.0],
 	"gray": [36.0, 81.0], "gray_roller": [28.0, 67.0], "gray_thrower": [2.0, 161.0],
 	"black": [36.0, 81.0], "black_roller": [28.0, 67.0], "black_thrower": [2.0, 161.0],
 	"spider": [-10.0, 153.0], "bee": [30.0, 37.0], "sparrow": [40.0, 104.0], "bat": [48.0, 42.0],
@@ -120,6 +123,7 @@ var _sprite_foot_y: float = 0.0    # 스프라이트 발 기준 y
 var _sprite_sc: float = 1.0        # 스프라이트 배율(그림자 발 footprint 환산용)
 var _size_mult: float = 1.0        # 화면 크기 배율(그림자 크기에도 반영)
 var _popups: Array = []
+var boss_controller: Node = null
 
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 
@@ -146,6 +150,9 @@ func _ready() -> void:
 	else:
 		anim.visible = false   # placeholder는 _draw로 그림
 	anim.animation_finished.connect(_on_anim_finished)
+	if _big:
+		boss_controller = preload("res://scripts/boss_controller.gd").new()
+		add_child(boss_controller)
 	if _air:
 		_air_phase = randf() * TAU   # 개체마다 진동 위상 분산(군집이 따로 출렁이게)
 
@@ -189,7 +196,7 @@ func _apply_def() -> void:
 			_sprite_sc = sc                                    # 그림자 발 footprint 환산용
 			anim.scale = Vector2(sc, sc)
 			var nudge: float = float(FOOT_NUDGE.get(_id, 0.0)) * fh * sc
-			_sprite_foot_y = -fh * sc * 0.5 + nudge           # 발이 원점(+nudge=지면에 더 가깝게)
+			_sprite_foot_y = -(480.0-fh*0.5)*sc if _big else -fh * sc * 0.5 + nudge           # 발이 원점(+nudge=지면에 더 가깝게)
 			anim.position = Vector2(0, _sprite_foot_y)
 			if _id in BLACK_IDS:
 				var mat := ShaderMaterial.new()                # 회색 몸통만 어둡게(흰 손·눈 유지)
@@ -216,6 +223,10 @@ func _physics_process(delta: float) -> void:
 	if dead:
 		velocity = Vector2.ZERO
 		_push_vx = 0.0
+		return
+
+	if boss_controller != null:
+		boss_controller.tick(delta)
 		return
 
 	var stunned := _stun_timer > 0.0
@@ -264,14 +275,14 @@ func _physics_process(delta: float) -> void:
 	# 공격
 	if _id in LOOP_SHOOTERS:
 		# 사거리 안에서 attack 사이클 루프 + ATK_RELEASE 프레임마다 발사(투척쥐·거미·벌).
-		_update_loop_shooter(delta, dist, stunned)
+		_update_loop_shooter(delta * (_eslow_factor if _eslow_timer > 0 else 1.0), dist, stunned)
 	elif _air and AIR_BOB.has(_id):
 		# 공중 바닥트리거(박쥐·참새): 진동 최저점에서 공격 시작 → 발사/타격은 release 프레임.
 		_update_air_attacker(dist, stunned)
 		_resolve_pending_release(delta)
 	else:
 		# 일반(쥐 근접 등): 트리거 시 모션 먼저 → release 프레임(또는 폴백 시간)에 타격.
-		_attack_timer -= delta
+		_attack_timer -= delta * (_eslow_factor if _eslow_timer > 0 else 1.0)
 		if not stunned and not dead and not _pending_release and _attack_timer <= 0.0:
 			if ranged:
 				if _atk_range > 0.0 and dist <= _atk_range and _on_stage():
@@ -352,9 +363,11 @@ func _update_loop_shooter(delta: float, dist: float, stunned: bool) -> void:
 		var fc := float(anim.sprite_frames.get_frame_count("attack"))
 		var fs: float = maxf(anim.sprite_frames.get_animation_speed("attack"), 1.0)
 		var base_dur := fc / fs                                  # 전체 사이클 길이(초)
-		anim.speed_scale = clampf(base_dur / maxf(attack_interval, 0.4), 0.5, 3.0)
+		anim.speed_scale = clampf(base_dur / maxf(attack_interval, 0.4) * (_eslow_factor if _eslow_timer > 0 else 1.0), 0.5, 3.0)
 		anim.play("attack")
 		anim.frame = 0
+	var cycle: float = anim.sprite_frames.get_frame_count("attack") / maxf(anim.sprite_frames.get_animation_speed("attack"),1.0)
+	anim.speed_scale = clampf(cycle / maxf(attack_interval,0.4),0.5,3.0) * (_eslow_factor if _eslow_timer>0 else 1.0)
 	var rf := int(ATK_RELEASE[_id])
 	if anim.frame == rf and _loop_prev_frame != rf:
 		_fire_projectile()
@@ -525,7 +538,7 @@ func _draw() -> void:
 		draw_string(ENEMY_FONT, Vector2(-60, ty), _ename, HORIZONTAL_ALIGNMENT_CENTER, 120, 18, Color(1, 1, 1))
 
 	# HP 바 (피해 입었을 때만)
-	if health < max_health:
+	if health < max_health and not _big:
 		var w := 76.0
 		var hy := -158.0 - _air_raise()
 		var ratio := clampf(health / max_health, 0.0, 1.0)
@@ -583,6 +596,8 @@ func is_air() -> bool:
 func take_damage(amount: float, knockback: float = 70.0, stun: float = 0.0, crit: bool = false, play_sfx: bool = true) -> void:
 	if dead:
 		return
+	if boss_controller != null and not boss_controller.vulnerable() and not GameState.cheats.get("enemy_oneshot", false):
+		return
 	# 공중 적도 "실제로 닿은" 공격이면 데미지 적용:
 	#   · 투사체(포물선/총알) = 닿으면 명중(지상에서 던진 포물선이 호로 닿아도 OK)
 	#   · 근접 = 닿지 못함(player._melee_attack에서 지상이면 공중 적 제외 → 점프해야 타격)
@@ -613,7 +628,7 @@ func take_damage(amount: float, knockback: float = 70.0, stun: float = 0.0, crit
 			Fx.burst("impact_flash", global_position + Vector2(0, _fy), 0.42, 45)
 		if knockback >= 140.0:
 			Fx.burst("knockback", global_position + Vector2(0, _fy), 0.5, 44)   # 강한 넉백 whoosh
-		if _use_sprite:
+		if _use_sprite and anim.sprite_frames.has_animation("hit"):
 			anim.play("hit")
 
 
@@ -656,6 +671,8 @@ func _play_move_anim() -> void:
 func _on_anim_finished() -> void:
 	if dead:
 		queue_free()
+	elif boss_controller != null:
+		return
 	elif anim.animation == "hit" or anim.animation == "attack":
 		_hit = false
 		_play_move_anim()   # 투척쥐 attack은 네이티브 루프라 여기 안 옴
@@ -663,6 +680,14 @@ func _on_anim_finished() -> void:
 
 func _die() -> void:
 	dead = true
+	if boss_controller != null:
+		boss_controller.queue_free()
+		for shot in get_tree().get_nodes_in_group("boss_shots"):
+			if shot.get_meta("boss_id",0) == get_instance_id():
+				shot.queue_free()
+		for h in get_tree().get_nodes_in_group("boss_attacks"):
+			if h.boss == self:
+				h.queue_free()
 	GameState.enemy_killed.emit()                                    # 스테이지 이벤트 트리거(첫 처치 등)
 	GameState.add_coins(int(round(_coin * GameState.run_coin_mult)))   # 처치 코인(§3.1, 곳간 축복 배율)
 	for mid in Enemies.roll_drops(_id):   # 전리품 드랍(§5.2)

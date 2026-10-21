@@ -1,0 +1,162 @@
+[
+	{
+		"clear": true,
+		"grade": 1,
+		"hp": 80.0,
+		"job": "base",
+		"seconds": 49.6,
+		"stage": 1
+	},
+	{
+		"clear": true,
+		"grade": 1,
+		"hp": 60.0,
+		"job": "base",
+		"seconds": 71.0,
+		"stage": 2
+	},
+	{
+		"clear": false,
+		"grade": 1,
+		"hp": 0.0,
+		"job": "base",
+		"seconds": 73.3,
+		"stage": 3
+	},
+	{
+		"clear": true,
+		"grade": 1,
+		"hp": 140.0,
+		"job": "sheriff",
+		"seconds": 49.6,
+		"stage": 4
+	},
+	{
+		"clear": false,
+		"grade": 1,
+		"hp": 0.0,
+		"job": "sheriff",
+		"seconds": 210.5,
+		"stage": 5
+	},
+	{
+		"clear": false,
+		"grade": 1,
+		"hp": 0.0,
+		"job": "sheriff",
+		"seconds": 199.8,
+		"stage": 6
+	},
+	{
+		"clear": false,
+		"grade": 1,
+		"hp": 0.0,
+		"job": "sheriff",
+		"seconds": 202.8,
+		"stage": 7
+	},
+	{
+		"clear": false,
+		"grade": 1,
+		"hp": 0.0,
+		"job": "sheriff",
+		"seconds": 235.8,
+		"stage": 8
+	},
+	{
+		"clear": false,
+		"grade": 1,
+		"hp": 0.0,
+		"job": "sheriff",
+		"seconds": 278.3,
+		"stage": 9
+	},
+	{
+		"clear": true,
+		"grade": 1,
+		"hp": 121.1,
+		"job": "sheriff",
+		"seconds": 130.8,
+		"stage": 10
+	},
+	{
+		"clear": true,
+		"grade": 1,
+		"hp": 94.0,
+		"job": "sheriff",
+		"seconds": 197.0,
+		"stage": 11
+	},
+	{
+		"clear": true,
+		"grade": 1,
+		"hp": 140.0,
+		"job": "sheriff",
+		"seconds": 63.4,
+		"stage": 12
+	},
+	{
+		"clear": true,
+		"grade": 1,
+		"hp": 140.0,
+		"job": "sheriff",
+		"seconds": 50.5,
+		"stage": 13
+	},
+	{
+		"clear": false,
+		"grade": 1,
+		"hp": 0.0,
+		"job": "sheriff",
+		"seconds": 112.9,
+		"stage": 14
+	},
+	{
+		"clear": true,
+		"grade": 1,
+		"hp": 128.0,
+		"job": "sheriff",
+		"seconds": 48.4,
+		"stage": 15
+	},
+	{
+		"clear": false,
+		"grade": 1,
+		"hp": 0.0,
+		"job": "sheriff",
+		"seconds": 106.9,
+		"stage": 16
+	},
+	{
+		"clear": true,
+		"grade": 1,
+		"hp": 126.5,
+		"job": "sheriff",
+		"seconds": 87.2,
+		"stage": 17
+	},
+	{
+		"clear": false,
+		"grade": 1,
+		"hp": 0.0,
+		"job": "sheriff",
+		"seconds": 121.8,
+		"stage": 18
+	},
+	{
+		"clear": false,
+		"grade": 1,
+		"hp": 0.0,
+		"job": "sheriff",
+		"seconds": 142.6,
+		"stage": 19
+	},
+	{
+		"clear": false,
+		"grade": 1,
+		"hp": 0.0,
+		"job": "sheriff",
+		"seconds": 219.8,
+		"stage": 20
+	}
+]

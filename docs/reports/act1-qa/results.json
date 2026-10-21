@@ -1,0 +1,65 @@
+[
+  {
+    "test": "act1_state",
+    "ok": true,
+    "exit": 0,
+    "seconds": 0.31,
+    "errors": []
+  },
+  {
+    "test": "items",
+    "ok": true,
+    "exit": 0,
+    "seconds": 1.01,
+    "errors": []
+  },
+  {
+    "test": "jump_cancel",
+    "ok": true,
+    "exit": 0,
+    "seconds": 0.91,
+    "errors": []
+  },
+  {
+    "test": "boss_patterns",
+    "ok": true,
+    "exit": 0,
+    "seconds": 0.31,
+    "errors": []
+  },
+  {
+    "test": "boss_combat",
+    "ok": true,
+    "exit": 0,
+    "seconds": 0.6,
+    "errors": []
+  },
+  {
+    "test": "boss_timing",
+    "ok": true,
+    "exit": 0,
+    "seconds": 1.02,
+    "errors": []
+  },
+  {
+    "test": "gameover",
+    "ok": true,
+    "exit": 0,
+    "seconds": 1.52,
+    "errors": []
+  },
+  {
+    "test": "home_bounds",
+    "ok": true,
+    "exit": 0,
+    "seconds": 0.6,
+    "errors": []
+  },
+  {
+    "test": "flow",
+    "ok": true,
+    "exit": 0,
+    "seconds": 19.76,
+    "errors": []
+  }
+]

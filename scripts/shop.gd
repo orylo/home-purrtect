@@ -273,11 +273,13 @@ func _rebuild_skill() -> void:
 		_font(b, 24)
 		if GameState.owns_skill(sid):
 			_btn_colors(b, Color(0.3, 0.4, 0.3)); b.text = "보유 완료"; b.disabled = true
-		elif int(s["order"]) >= 3:
-			_btn_colors(b, Color(0.35, 0.3, 0.45)); b.text = "2막 라쿤"; b.disabled = true
+
 		else:
 			_btn_colors(b, ORANGE); b.text = "구매 (%d)" % int(s["price"])
 			b.disabled = not GameState.can_buy_skill(sid)
+			var gate: int = [9,15,17][int(s["order"])-1]
+			if GameState.stage_minor<=gate and not GameState.cleared_stages.has(gate):
+				b.text="1-%d 클리어 후"%gate
 			b.pressed.connect(_on_buy_skill.bind(sid))
 		card.add_child(b)
 
@@ -319,6 +321,8 @@ func _rebuild_companion() -> void:
 		else:
 			_btn_colors(b, ORANGE); b.text = "구매 (%d)" % int(cdef["price"])
 			b.disabled = not GameState.can_buy_companion(cid)
+			if GameState.stage_minor<=int(cdef["meet"]) and not GameState.cleared_stages.has(int(cdef["meet"])):
+				b.text="1-%d에서 구출"%int(cdef["meet"])
 			b.pressed.connect(_on_buy_companion.bind(cid))
 		card.add_child(b)
 
@@ -440,6 +444,11 @@ func _refresh() -> void:
 		_lv_lbl.text = "%s 합성  (배율 ×%.1f → ×%.1f)%s" % [GameState.rank_label(ng, job), cur_mult, next_mult, matstr]
 		_buy_btn.text = "%s 합성  -  %s 코인" % [GameState.rank_label(ng, job), _commafy(cost)]
 		_buy_btn.disabled = not GameState.can_craft_grade(job)
+		if GameState.stage_major==1:
+			if ng>2:
+				_buy_btn.text="다음 등급은 2막에서"
+			elif GameState.stage_minor<=19 and not GameState.cleared_stages.has(19):
+				_buy_btn.text="1-19 클리어 후 합성"
 	for id in _inv_lbls.keys():
 		_inv_lbls[id].text = "보유 %d" % int(GameState.inventory.get(id, 0))
 		_item_btns[id].text = "구매 (%d)" % GameState.consumable_price(id)

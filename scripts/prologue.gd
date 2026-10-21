@@ -12,17 +12,17 @@ const IMG_STARVING := preload("res://컷신/Poor_cat_starving_on_street_20260625
 # 장면 데이터 (순서대로)
 const BEATS := [
 	{"bg": Color(0.10, 0.12, 0.18), "rain": 2.0, "music": "sad",
-		"cap": "비 오는 거리, 종이박스 속 -\n어린 치즈는 혼자가 아니었다.", "vis": "two_cats"},
+		"cap": "비 오는 거리, 종이박스 속 -\n어린 치즈는 혼자가 아니었다.", "vis": "two_cats", "img": preload("res://assets/act1/prologue/0.jpg")},
 	{"bg": Color(0.06, 0.07, 0.11), "rain": 3.2, "music": "sad",
-		"cap": "어느 거센 비 오는 밤,\n재난이 둘을 갈라놓았다…", "vis": "loss"},
+		"cap": "어느 거센 비 오는 밤,\n재난이 둘을 갈라놓았다…", "vis": "loss", "img": preload("res://assets/act1/prologue/1.jpg")},
 	{"bg": Color(0.16, 0.16, 0.21), "rain": 1.6, "music": "warm",
-		"cap": "검은 우산 하나가 다가와,\n젖은 길냥이에게 손을 내밀었다.", "vis": "umbrella", "img": IMG_STARVING},
+		"cap": "검은 우산 하나가 다가와,\n젖은 길냥이에게 손을 내밀었다.", "vis": "umbrella", "img": preload("res://assets/act1/prologue/2.jpg")},
 	{"bg": Color(0.34, 0.22, 0.13), "rain": 0.0, "music": "warm",
-		"cap": "따뜻한 저택. 그때 벽 구멍에서\n쥐 한 마리와 눈이 마주쳤다 - 뻥!", "vis": "house", "fx": "light_bulb"},
+		"cap": "따뜻한 저택. 그때 벽 구멍에서\n쥐 한 마리와 눈이 마주쳤다 - 뻥!", "vis": "house", "img": preload("res://assets/act1/prologue/3.jpg"), "fx": "light_bulb"},
 	{"bg": Color(0.34, 0.22, 0.13), "rain": 0.0, "music": "warm",
-		"speaker": "골드 영감", "line": "허허! 쥐를 잡는 솜씨가 제법이야.\n너, 마음에 든다.", "vis": "oldman"},
+		"speaker": "골드 영감", "line": "허허! 쥐를 잡는 솜씨가 제법이야.\n너, 마음에 든다.", "vis": "oldman", "img": preload("res://assets/act1/prologue/4.jpg")},
 	{"bg": Color(0.34, 0.22, 0.13), "rain": 0.0, "music": "warm",
-		"speaker": "골드 영감", "line": "세계일주를 다녀오마. 길게 걸릴 게야.\n이 집에 쥐새끼 한 마리라도 들이는 날엔 - 넌 그날로 길바닥이야.", "vis": "oldman"},
+		"speaker": "골드 영감", "line": "세계일주를 다녀오마. 길게 걸릴 게야.\n이 집에 쥐새끼 한 마리라도 들이는 날엔 - 넌 그날로 길바닥이야.", "vis": "oldman", "img": preload("res://assets/act1/prologue/5.jpg")},
 ]
 
 var _i := -1

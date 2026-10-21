@@ -1,0 +1,17 @@
+[gd_resource type="SpriteFrames" load_steps=7 format=3]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/0.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/1.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/2.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/3.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/4.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/5.png" id="6"]
+[resource]
+animations = [
+{"frames":[{"duration":1.0,"texture":ExtResource("1")}],"loop":true,"name":&"idle","speed":8.0},
+{"frames":[{"duration":1.0,"texture":ExtResource("1")}],"loop":true,"name":&"walk","speed":8.0},
+{"frames":[{"duration":1.0,"texture":ExtResource("2")}],"loop":false,"name":&"warn","speed":8.0},
+{"frames":[{"duration":1.0,"texture":ExtResource("2")},{"duration":1.0,"texture":ExtResource("3")},{"duration":1.0,"texture":ExtResource("3")},{"duration":1.0,"texture":ExtResource("1")}],"loop":false,"name":&"attack","speed":8.0},
+{"frames":[{"duration":1.0,"texture":ExtResource("2")},{"duration":1.0,"texture":ExtResource("4")},{"duration":1.0,"texture":ExtResource("4")},{"duration":1.0,"texture":ExtResource("1")}],"loop":false,"name":&"shoot","speed":8.0},
+{"frames":[{"duration":1.0,"texture":ExtResource("5")}],"loop":false,"name":&"hit","speed":8.0},
+{"frames":[{"duration":1.0,"texture":ExtResource("5")}],"loop":false,"name":&"recover","speed":8.0},
+{"frames":[{"duration":1.0,"texture":ExtResource("6")}],"loop":false,"name":&"enrage","speed":8.0}]

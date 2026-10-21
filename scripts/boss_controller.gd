@@ -1,0 +1,189 @@
+extends Node
+## Drives the existing Enemy damage/reward contract; all timers pause with combat.
+const Pattern := preload("res://scripts/boss_pattern.gd")
+const Attack := preload("res://scripts/boss_attack.gd")
+const Shot := preload("res://scenes/enemy_bullet.tscn")
+var enemy: Node2D
+var pattern: RefCounted
+var _start := Vector2.ZERO
+var _target_x := 300.0
+var _contact_cd := 0.0
+var _fired := 0
+var _pass_warning := false
+var _shot_pending := false
+var _shot_target: Node2D
+const EMIT_OFFSET := Vector2(-212,60) # canvas 512: nozzle at (44,316)
+const RELEASE_FRAME := 1
+var _bar: ProgressBar
+var _hint: Label
+var _title: Label
+const HINTS := {"charge":"부릉부릉!  ·  점프로 피하세요", "nuts":"너트 투척!  ·  옆으로 이동하세요", "oil":"기름 주의!  ·  표시 밖으로 이동하세요", "parts":"부품 낙하!  ·  바닥의 표시를 피하세요", "bite":"물기 준비!  ·  점프하거나 물러나세요", "tail":"꼬리가 옵니다!  ·  점프로 피하세요", "venom":"독액 주의!  ·  표시 밖으로 이동하세요", "dive":"머리 위를 조심!  ·  표시 밖으로 이동하세요", "coil":"가운데로!  ·  가장자리를 피하세요"}
+func _ready() -> void:
+	enemy = get_parent()
+	pattern = Pattern.new(enemy._id)
+	enemy.collision_mask = 0
+	enemy.collision_layer = 0
+	_start = enemy.position
+	var ui := CanvasLayer.new()
+	ui.layer = 15
+	add_child(ui)
+	var box := VBoxContainer.new()
+	box.position = Vector2(enemy.get_viewport_rect().size.x-520,88)
+	box.add_theme_constant_override("separation", Design.GAP_XS)
+	box.size.x = 496
+	ui.add_child(box)
+	_title = Design.label(enemy._ename, "title", Design.PAPER)
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_title)
+	var center := CenterContainer.new()
+	box.add_child(center)
+	_bar = ProgressBar.new()
+	_bar.custom_minimum_size = Vector2(440,24)
+	_bar.show_percentage = false
+	_bar.add_theme_stylebox_override("background", Design.card_box(Design.INK,3,12))
+	_bar.add_theme_stylebox_override("fill", Design.card_box(Design.RED,2,12))
+	center.add_child(_bar)
+	_hint = Design.label("", "body", Design.PAPER)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.custom_minimum_size.x = 496
+	box.add_child(_hint)
+func tick(delta: float) -> void:
+	if enemy.dead:
+		return
+	if enemy._stun_timer > 0.0:
+		enemy._stun_timer = maxf(0.0, enemy._stun_timer - delta)
+		_hint.text = "쥐덫에 걸렸어요! 지금 반격하세요!"
+		_bar.value = enemy.health / enemy.max_health * 100.0
+		return
+	if enemy._eslow_timer > 0.0:
+		enemy._eslow_timer -= delta
+		delta *= enemy._eslow_factor
+	_contact_cd = maxf(0.0, _contact_cd - delta)
+	var changed: bool = pattern.step(delta, enemy.health / enemy.max_health)
+	var p := get_tree().get_first_node_in_group("player")
+	var vp: Vector2 = enemy.get_viewport_rect().size
+	var gy: float = Layout.ground_y()
+	if changed:
+		_start = enemy.position
+		_fired = 0
+		_shot_pending = false
+		if pattern.state == "warn":
+			_target_x = clampf(p.position.x if p != null else vp.x * 0.3, 90.0, vp.x * 0.67)
+			enemy.anim.flip_h = false
+			_play("warn")
+			_begin_warning(vp)
+		if pattern.state == "attack":
+			_play("attack")
+			Sfx.play("swing")
+		elif pattern.state == "recover":
+			enemy.anim.flip_h = false
+			_play("recover")
+		elif pattern.state == "retreat":
+			_play("walk")
+	_pass_warning = false
+	var t: float = pattern.progress()
+	match pattern.state:
+		"enter":
+			enemy.position = _start.lerp(Vector2(vp.x * 0.70,gy), t)
+		"retreat":
+			enemy.position = _start.lerp(Vector2(vp.x + 280,gy), t)
+		"warn":
+			enemy.position = Vector2(vp.x - 180,gy)
+		"attack":
+			_attack_tick(t, vp, gy, p)
+		"recover":
+			var px: float = p.position.x if p != null else vp.x * 0.35
+			var rx := clampf(px + 210.0, vp.x * 0.38, vp.x * 0.78)
+			enemy.position = enemy.position.move_toward(Vector2(rx,gy), 650.0 * delta)
+	enemy.anim.modulate = Color.WHITE if pattern.vulnerable() else Color(0.72,0.72,0.72)
+	if pattern.state == "warn" or _pass_warning:
+		enemy.anim.modulate = Color.WHITE.lerp(Design.RED, 0.35 + sin(pattern.elapsed * 24) * 0.25)
+	_bar.value = enemy.health / enemy.max_health * 100.0
+	_title.text = "%s  ·  %d페이즈" % [enemy._ename,pattern.phase]
+	_hint.text = "지금 반격하세요!" if pattern.vulnerable() else String(HINTS.get(pattern.attack,""))
+	_hint.modulate = Design.CHEESE if pattern.vulnerable() else Color.WHITE
+	enemy.queue_redraw()
+func _play(name: String) -> void:
+	if enemy.anim.sprite_frames.has_animation(name):
+		enemy.anim.play(name)
+func _begin_warning(vp: Vector2) -> void:
+	match pattern.attack:
+		"parts", "dive":
+			# Three fixed lanes; at least one neighboring lane is always free.
+			for i in 3:
+				_hazard(clampf(_target_x + (i-1)*260.0,80.0,vp.x*0.72), 110.0, pattern.attack, pattern.duration + i*0.25, 0.3, enemy.damage)
+		"oil", "venom":
+			_hazard(_target_x, 180.0, pattern.attack, pattern.duration, 2.2, enemy.damage * 0.35)
+		"tail":
+			for i in 5:
+				_hazard(100.0+i*vp.x*0.13, vp.x*0.14, "tail", pattern.duration + i*0.18, 0.2, enemy.damage * 0.7)
+		"coil":
+			_hazard(vp.x * 0.12, vp.x * 0.24, "coil", pattern.duration, 1.5, enemy.damage * 0.6)
+			_hazard(vp.x * 0.70, vp.x * 0.18, "coil", pattern.duration, 1.5, enemy.damage * 0.6)
+		_:
+			pass
+func _hazard(x: float, width: float, kind: String, warn: float, active: float, dmg: float) -> void:
+	var h := Attack.new()
+	h.boss = enemy
+	h.x = x
+	h.width = width
+	h.kind = kind
+	h.warning = warn
+	h.active = active
+	h.damage = dmg
+	enemy.get_parent().add_child(h)
+func _attack_tick(t: float, vp: Vector2, gy: float, p: Node2D) -> void:
+	var a: String = pattern.attack
+	if a in ["charge", "bite"]:
+		var runs: int = 2 if pattern.phase == 2 else 1
+		var segment := mini(int(t * runs), runs-1)
+		var u := fmod(t*runs,1.0)
+		# First 22% of each pass is another readable wind-up.
+		_pass_warning = u < 0.35
+		if _pass_warning:
+			_play("warn")
+		else:
+			# Atlas attack frame 1 is the measured forward contact pose.
+			enemy.anim.animation = "attack"
+			enemy.anim.frame = RELEASE_FRAME
+			enemy.anim.pause()
+		var travel := clampf((u-0.35)/0.6,0,1)
+		var left := lerpf(vp.x-180.0,80.0,travel)
+		enemy.position = Vector2(left if segment == 0 else vp.x-left,gy)
+		enemy.anim.flip_h = segment > 0
+		if p != null and u >= 0.35 and u <= 0.95 and _contact_cd <= 0.0:
+			if absf(p.position.x-enemy.position.x)<125.0 and gy-p.position.y<105.0:
+				p.take_damage(enemy.damage)
+				_contact_cd = 0.8
+	elif a == "nuts":
+		enemy.position = Vector2(vp.x*0.74,gy)
+		var count := 3 if pattern.phase == 2 else 2
+		if _fired < count and t >= float(_fired)/count:
+			_shot_target = p
+			_shot_pending = true
+			_play("shoot")
+			enemy.anim.frame = 0
+			_fired += 1
+		if _shot_pending and enemy.anim.animation == "shoot" and enemy.anim.frame >= RELEASE_FRAME:
+			_shot_pending = false
+			_fire_nut(_shot_target)
+	elif a in ["dive", "parts"]:
+		enemy.position = Vector2(vp.x + 350,gy)
+	else:
+		enemy.position = Vector2(vp.x*0.78,gy)
+func _fire_nut(p: Node2D) -> void:
+	if p == null:
+		return
+	var b := Shot.instantiate()
+	# Shoe hood nozzle (sprite measurement is documented in art manifest).
+	b.position = enemy.position + enemy.anim.position + EMIT_OFFSET*enemy.anim.scale.x
+	b.add_to_group("boss_shots")
+	b.set_meta("boss_id",enemy.get_instance_id())
+	b.shape = "stone"
+	enemy.get_parent().add_child(b)
+	var to: Vector2 = p.position + Vector2(0,-70) - b.position
+	var flight := 0.9
+	b.setup(Vector2(to.x/flight,(to.y-0.5*900.0*flight*flight)/flight),enemy.damage*0.6,"",Design.PAPER_DEEP,900.0)
+func vulnerable() -> bool:
+	return pattern != null and (pattern.vulnerable() or enemy._stun_timer > 0.0)

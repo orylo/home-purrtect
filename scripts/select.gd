@@ -7,6 +7,10 @@ const FONT := preload("res://assets/fonts/SBAggro-Medium.ttf")
 const JOB_ORDER := ["base", "sheriff", "maid", "jazz"]
 const IDLE_FPS := 9.0
 const ITEM_ICON := {
+	"milk": "res://assets/items/food/milk.png",
+	"bomb": "res://assets/items/gadgets/bomb.png",
+	"pepper": "res://assets/items/gadgets/pepper_shaker.png",
+	"mousetrap": "res://assets/items/gadgets/mousetrap.png",
 	"bandage": "res://assets/items/food/medkit.png",
 	"anchovy": "res://assets/items/food/fish.png",
 	"firecracker": "res://assets/items/gadgets/firecracker.png",
