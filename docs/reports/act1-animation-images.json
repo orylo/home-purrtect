@@ -9,6 +9,11 @@
     "distinct_pixel_images": 18,
     "clipped_canvas_edges": 0
   },
+  "fungus_car/animation-v4": {
+    "files": 36,
+    "distinct_pixel_images": 36,
+    "clipped_canvas_edges": 0
+  },
   "fungus_car/animation-v3": {
     "files": 24,
     "distinct_pixel_images": 24,

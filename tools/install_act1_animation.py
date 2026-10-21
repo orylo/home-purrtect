@@ -90,3 +90,7 @@ if (OUT/"source/snake-v3/slither-bite.png").exists():
 if (OUT/"source/car-v3/drive-brake.png").exists():
     from install_car_v3 import install as install_car
     install_car()
+
+if (OUT/"source/car-v4/drive-brake.png").exists():
+    from install_car_v4 import install as install_big_car
+    install_big_car()

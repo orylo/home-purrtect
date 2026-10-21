@@ -2,6 +2,7 @@ extends Node
 ## Drives the existing Enemy damage/reward contract; all timers pause with combat.
 const Pattern := preload("res://scripts/boss_pattern.gd")
 const Attack := preload("res://scripts/boss_attack.gd")
+const CarTells := preload("res://scripts/car_tells.gd")
 const Shot := preload("res://scenes/enemy_bullet.tscn")
 var enemy: Node2D
 var pattern: RefCounted
@@ -13,16 +14,19 @@ var _car_side := 1.0
 var _car_land := Vector2.ZERO
 var _car_origin := Vector2.ZERO
 var _car_serial := 0
-# 512px sheets: drive3 front(70,423), brake2 front(75,435), reverse3 rear(430,414).
+var _car_tells: Node2D
+var _car_beep_clock := 0.0
+var _car_sound_played := false
+# v4 768px sheets: drive3 front(145,400), brake2 front(160,410), reverse3 rear(632,430).
 const CAR_CONTACT_FRAMES := {"charge":3, "brake":2, "reverse":3}
-const CAR_CONTACT_X := {"charge":186.0, "brake":181.0, "reverse":174.0}
+const CAR_CONTACT_X := {"charge":239.0, "brake":224.0, "reverse":248.0}
 var _snake_side := 1.0
 var _snake_land := Vector2.ZERO
 var _snake_struck := false
 var _last_phase := 1
 var _phase_flash := 0.0
-const EMIT_OFFSET := Vector2(-105,44) # v2 shoot frame 2: muzzle at (151,300)
-const RELEASE_FRAME := 2
+const EMIT_OFFSET := Vector2(-235,64) # v4 shoot frame1: muzzle at (149,320), canvas center(384,256)
+const RELEASE_FRAME := 1
 # v3 frame-3 contact pixels measured on the 768x512 contact sheet.
 const SNAKE_CONTACT_X := {"bite":95.0,"tail":182.0,"dive":180.0}
 var _bar: ProgressBar
@@ -36,6 +40,12 @@ func _ready() -> void:
 	enemy.collision_mask = 0
 	enemy.collision_layer = 0
 	_start = enemy.position
+	if enemy._id == "boss_fungus":
+		var hero := get_tree().get_first_node_in_group("player")
+		if hero != null:
+			hero.z_index = maxi(hero.z_index, 1) # Keep Cheese readable in front of the enlarged car.
+		_car_tells = CarTells.new()
+		enemy.add_child(_car_tells)
 	var ui := CanvasLayer.new()
 	ui.layer = 15
 	add_child(ui)
@@ -69,11 +79,13 @@ func tick(delta: float) -> void:
 	if enemy.dead:
 		return
 	if enemy._stun_timer > 0.0:
+		if _car_tells != null: _car_tells.freeze(true)
 		enemy.anim.pause()
 		enemy._stun_timer = maxf(0.0, enemy._stun_timer - delta)
 		_hint.text = "쥐덫에 걸렸어요! 지금 반격하세요!"
 		_bar.value = enemy.health / enemy.max_health * 100.0
 		return
+	if _car_tells != null: _car_tells.freeze(false)
 	enemy.anim.speed_scale = enemy._eslow_factor if enemy._eslow_timer > 0.0 else 1.0
 	if not enemy.anim.is_playing():
 		if pattern.state == "recover":
@@ -118,6 +130,7 @@ func tick(delta: float) -> void:
 		_snake_tick(t, vp, gy, p)
 	else:
 		_car_tick(t, vp, gy, p, delta)
+		_car_tell_tick(delta, vp, gy)
 	enemy.anim.modulate = Color.WHITE if pattern.vulnerable() or enemy._id == "boss_snake" else Color(0.72,0.72,0.72)
 	if pattern.state == "warn" or _pass_warning:
 		enemy.anim.modulate = Color.WHITE.lerp(Design.RED, 0.35 + sin(pattern.elapsed * 24) * 0.25)
@@ -151,8 +164,10 @@ func _car_transition(vp: Vector2, gy: float, p: Node2D) -> void:
 		_car_side = -_car_side
 		_car_origin = enemy.position
 	elif pattern.state == "warn":
+		_car_beep_clock = 0.0
+		_car_sound_played = false
 		_target_x = clampf(p.position.x if p != null else vp.x * 0.4, 120.0, vp.x - 120.0)
-		var margin := minf(220.0 * enemy._sprite_sc + Design.EDGE, vp.x * 0.30)
+		var margin := minf(335.0 * enemy._sprite_sc + Design.EDGE, vp.x * 0.45)
 		var offset := -170.0 if pattern.attack == "charge" else 150.0
 		_car_land = Vector2(clampf(_target_x + _car_side * offset, margin, vp.x-margin), gy)
 		_car_origin = _car_outside(vp)
@@ -185,6 +200,7 @@ func _car_tick(t: float, vp: Vector2, gy: float, p: Node2D, _delta: float) -> vo
 		"warn":
 			if pattern.attack in ["charge","brake","reverse"]:
 				enemy.position = _car_outside(vp)
+				_car_pose("drive" if pattern.attack == "charge" else pattern.attack,int(pattern.elapsed*4.0)%2)
 			else:
 				_play("drive")
 				enemy.position = _car_origin.lerp(_car_land,t)
@@ -223,6 +239,31 @@ func _car_attack_tick(t: float, _vp: Vector2, gy: float, p: Node2D) -> void:
 			_fired = volley + 1
 	elif a == "parts":
 		_car_pose("breakdown",mini(int(t*6.0),5))
+
+func _car_tell_tick(delta: float, vp: Vector2, gy: float) -> void:
+	var anticipation: bool = pattern.state == "warn" or (pattern.state == "attack" and pattern.progress() < 0.35)
+	_car_tells.heat_level = 3 if pattern.overheated and pattern.state == "recover" else pattern.car_heat
+	_car_tells.facing = 1.0 if enemy.anim.flip_h else -1.0
+	# The measured nozzle follows scale and mirroring; steam stays just above it.
+	var offset := Vector2(EMIT_OFFSET.x,EMIT_OFFSET.y-25.0)
+	if enemy.anim.flip_h: offset.x = -offset.x
+	_car_tells.nozzle = enemy.anim.position + offset * enemy._sprite_sc
+	_car_tells.edge_kind = pattern.attack if anticipation and pattern.attack in ["charge","brake","reverse"] else ""
+	_car_tells.entry_side = _car_side
+	_car_tells.viewport_size = vp
+	_car_tells.ground_y = gy
+	_car_tells.tick(delta)
+	if pattern.attack == "reverse" and anticipation:
+		_car_beep_clock -= delta
+		if _car_beep_clock <= 0.0:
+			_car_tells.play_cue("car_reverse")
+			_car_beep_clock += 0.45
+	elif pattern.attack == "charge" and anticipation and not _car_sound_played:
+		_car_tells.play_cue("car_engine")
+		_car_sound_played = true
+	elif pattern.attack == "brake" and pattern.state == "attack" and enemy.anim.frame == CAR_CONTACT_FRAMES["brake"] and not _car_sound_played:
+		_car_tells.play_cue("car_brake")
+		_car_sound_played = true
 
 func _car_contact_hits(p: Node2D, gy: float) -> bool:
 	var contact: float = float(CAR_CONTACT_X.get(pattern.attack,186.0)) * enemy._sprite_sc
@@ -297,7 +338,7 @@ func vulnerable() -> bool:
 
 # Sprite alpha is about 400px wide; inset its resting position to keep the tail/exhaust on screen.
 func _rest_x(vp: Vector2) -> float:
-	return vp.x - 235.0 * enemy._sprite_sc - Design.EDGE
+	return vp.x - (335.0 if enemy._id == "boss_fungus" else 235.0) * enemy._sprite_sc - Design.EDGE
 
 func _contact_hits(p: Node2D, gy: float) -> bool:
 	if enemy._id == "boss_fungus":

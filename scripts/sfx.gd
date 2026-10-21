@@ -192,6 +192,9 @@ func _thunder() -> PackedFloat32Array:
 
 func _gen(name: String) -> AudioStreamWAV:
 	match name:
+		"car_reverse": return _wav(_sweep(880, 880, 0.14, 2.0))
+		"car_engine": return _wav(_sweep(75, 155, 0.42, 2.0, true))
+		"car_brake": return _wav(_sweep(1000, 280, 0.26, 5.0, false, 0.18))
 		"trumpet": return _wav(_trumpet())                                      # 음악가 평타(트럼펫)
 		"thunder": return _wav(_thunder())                                      # 번개 천둥
 		"click": return _wav(_noise(0.045, 80.0, 0.5))                          # UI 틱

@@ -16,13 +16,13 @@ func run() -> void:
 	var vp=Vector2(1560,877);var gy:float=root.get_node("Layout").ground_y()
 	p.position=Vector2(500,gy)
 	if "--record" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute("/tmp/purrtect-car-v3")
+		DirAccess.make_dir_recursive_absolute("/tmp/purrtect-car-v4")
 		for i in 60*53:
 			b.tick(1.0/60.0)
 			await process_frame
 			if i%10==0:
 				await RenderingServer.frame_post_draw
-				root.get_texture().get_image().save_png("/tmp/purrtect-car-v3/%04d.png"%(i/10))
+				root.get_texture().get_image().save_png("/tmp/purrtect-car-v4/%04d.png"%(i/10))
 	else:
 		for a in ["charge","brake","reverse","nuts","parts"]:
 			for h in get_nodes_in_group("boss_attacks"):h.queue_free()
@@ -45,4 +45,4 @@ func run() -> void:
 func snap(id:String) -> void:
 	for i in 2:await process_frame
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png("res://docs/reports/act1-shots/car_v3_"+id+".png")
+	root.get_texture().get_image().save_png("res://docs/reports/act1-shots/car_v4_"+id+".png")

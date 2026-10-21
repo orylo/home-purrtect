@@ -1,62 +1,50 @@
-[gd_resource type="SpriteFrames" load_steps=49 format=3]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/0.png" id="n0"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/1.png" id="n1"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/2.png" id="n2"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/3.png" id="n3"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/4.png" id="n4"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/5.png" id="n5"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/6.png" id="n6"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/7.png" id="n7"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/8.png" id="n8"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/9.png" id="n9"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/10.png" id="n10"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/11.png" id="n11"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/12.png" id="n12"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/13.png" id="n13"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/14.png" id="n14"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/15.png" id="n15"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/16.png" id="n16"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/17.png" id="n17"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/18.png" id="n18"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/19.png" id="n19"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/20.png" id="n20"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/21.png" id="n21"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/22.png" id="n22"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v3/23.png" id="n23"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/0.png" id="o0"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/1.png" id="o1"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/2.png" id="o2"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/3.png" id="o3"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/4.png" id="o4"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/5.png" id="o5"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/6.png" id="o6"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/7.png" id="o7"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/8.png" id="o8"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/9.png" id="o9"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/10.png" id="o10"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/11.png" id="o11"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/12.png" id="o12"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/13.png" id="o13"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/14.png" id="o14"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/15.png" id="o15"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/16.png" id="o16"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/17.png" id="o17"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/18.png" id="o18"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/19.png" id="o19"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/20.png" id="o20"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/21.png" id="o21"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/22.png" id="o22"]
-[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation/23.png" id="o23"]
+[gd_resource type="SpriteFrames" load_steps=37 format=3]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/0.png" id="f0"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/1.png" id="f1"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/2.png" id="f2"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/3.png" id="f3"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/4.png" id="f4"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/5.png" id="f5"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/6.png" id="f6"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/7.png" id="f7"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/8.png" id="f8"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/9.png" id="f9"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/10.png" id="f10"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/11.png" id="f11"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/12.png" id="f12"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/13.png" id="f13"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/14.png" id="f14"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/15.png" id="f15"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/16.png" id="f16"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/17.png" id="f17"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/18.png" id="f18"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/19.png" id="f19"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/20.png" id="f20"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/21.png" id="f21"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/22.png" id="f22"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/23.png" id="f23"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/24.png" id="f24"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/25.png" id="f25"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/26.png" id="f26"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/27.png" id="f27"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/28.png" id="f28"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/29.png" id="f29"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/30.png" id="f30"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/31.png" id="f31"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/32.png" id="f32"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/33.png" id="f33"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/34.png" id="f34"]
+[ext_resource type="Texture2D" path="res://assets/act1/fungus_car/animation-v4/35.png" id="f35"]
 [resource]
-animations = [{"frames":[{"duration":1.0,"texture":ExtResource("o0")},{"duration":1.0,"texture":ExtResource("o1")},{"duration":1.0,"texture":ExtResource("o2")},{"duration":1.0,"texture":ExtResource("o3")},{"duration":1.0,"texture":ExtResource("o4")},{"duration":1.0,"texture":ExtResource("o5")}],"loop":true,"name":&"idle","speed":6},
-{"frames":[{"duration":1.0,"texture":ExtResource("n0")},{"duration":1.0,"texture":ExtResource("n1")},{"duration":1.0,"texture":ExtResource("n2")},{"duration":1.0,"texture":ExtResource("n3")},{"duration":1.0,"texture":ExtResource("n4")},{"duration":1.0,"texture":ExtResource("n5")}],"loop":true,"name":&"walk","speed":10},
-{"frames":[{"duration":1.0,"texture":ExtResource("n0")},{"duration":1.0,"texture":ExtResource("n1")},{"duration":1.0,"texture":ExtResource("n2")},{"duration":1.0,"texture":ExtResource("n3")},{"duration":1.0,"texture":ExtResource("n4")},{"duration":1.0,"texture":ExtResource("n5")}],"loop":true,"name":&"drive","speed":10},
-{"frames":[{"duration":1.0,"texture":ExtResource("n0")},{"duration":1.0,"texture":ExtResource("n1")},{"duration":1.0,"texture":ExtResource("n2")},{"duration":1.0,"texture":ExtResource("n3")},{"duration":1.0,"texture":ExtResource("n4")},{"duration":1.0,"texture":ExtResource("n5")}],"loop":false,"name":&"attack","speed":8},
-{"frames":[{"duration":1.0,"texture":ExtResource("n6")},{"duration":1.0,"texture":ExtResource("n7")},{"duration":1.0,"texture":ExtResource("n8")},{"duration":1.0,"texture":ExtResource("n9")},{"duration":1.0,"texture":ExtResource("n10")},{"duration":1.0,"texture":ExtResource("n11")}],"loop":false,"name":&"brake","speed":6},
-{"frames":[{"duration":1.0,"texture":ExtResource("n12")},{"duration":1.0,"texture":ExtResource("n13")},{"duration":1.0,"texture":ExtResource("n14")},{"duration":1.0,"texture":ExtResource("n15")},{"duration":1.0,"texture":ExtResource("n16")},{"duration":1.0,"texture":ExtResource("n17")}],"loop":false,"name":&"reverse","speed":6},
-{"frames":[{"duration":1.0,"texture":ExtResource("n18")},{"duration":1.0,"texture":ExtResource("n19")},{"duration":1.0,"texture":ExtResource("n20")},{"duration":1.0,"texture":ExtResource("n21")},{"duration":1.0,"texture":ExtResource("n22")},{"duration":1.0,"texture":ExtResource("n23")}],"loop":true,"name":&"breakdown","speed":6},
-{"frames":[{"duration":1.0,"texture":ExtResource("n18")},{"duration":1.0,"texture":ExtResource("n19")},{"duration":1.0,"texture":ExtResource("n20")},{"duration":1.0,"texture":ExtResource("n21")},{"duration":1.0,"texture":ExtResource("n22")},{"duration":1.0,"texture":ExtResource("n23")}],"loop":true,"name":&"recover","speed":6},
-{"frames":[{"duration":1.0,"texture":ExtResource("o18")},{"duration":1.0,"texture":ExtResource("o19")},{"duration":1.0,"texture":ExtResource("o20")},{"duration":1.0,"texture":ExtResource("o21")},{"duration":1.0,"texture":ExtResource("o22")},{"duration":1.0,"texture":ExtResource("o23")}],"loop":false,"name":&"shoot","speed":8},
-{"frames":[{"duration":1.0,"texture":ExtResource("n0")},{"duration":1.0,"texture":ExtResource("n1")}],"loop":true,"name":&"warn","speed":4},
-{"frames":[{"duration":1.0,"texture":ExtResource("n21")}],"loop":false,"name":&"hit","speed":8},
-{"frames":[{"duration":1.0,"texture":ExtResource("n18")}],"loop":false,"name":&"enrage","speed":8}]
+animations = [{"frames":[{"duration":1.0,"texture":ExtResource("f24")},{"duration":1.0,"texture":ExtResource("f25")},{"duration":1.0,"texture":ExtResource("f26")},{"duration":1.0,"texture":ExtResource("f27")},{"duration":1.0,"texture":ExtResource("f28")},{"duration":1.0,"texture":ExtResource("f29")}],"loop":true,"name":&"idle","speed":6},
+{"frames":[{"duration":1.0,"texture":ExtResource("f0")},{"duration":1.0,"texture":ExtResource("f1")},{"duration":1.0,"texture":ExtResource("f2")},{"duration":1.0,"texture":ExtResource("f3")},{"duration":1.0,"texture":ExtResource("f4")},{"duration":1.0,"texture":ExtResource("f5")}],"loop":true,"name":&"walk","speed":10},
+{"frames":[{"duration":1.0,"texture":ExtResource("f0")},{"duration":1.0,"texture":ExtResource("f1")},{"duration":1.0,"texture":ExtResource("f2")},{"duration":1.0,"texture":ExtResource("f3")},{"duration":1.0,"texture":ExtResource("f4")},{"duration":1.0,"texture":ExtResource("f5")}],"loop":true,"name":&"drive","speed":10},
+{"frames":[{"duration":1.0,"texture":ExtResource("f0")},{"duration":1.0,"texture":ExtResource("f1")},{"duration":1.0,"texture":ExtResource("f2")},{"duration":1.0,"texture":ExtResource("f3")},{"duration":1.0,"texture":ExtResource("f4")},{"duration":1.0,"texture":ExtResource("f5")}],"loop":false,"name":&"attack","speed":8},
+{"frames":[{"duration":1.0,"texture":ExtResource("f6")},{"duration":1.0,"texture":ExtResource("f7")},{"duration":1.0,"texture":ExtResource("f8")},{"duration":1.0,"texture":ExtResource("f9")},{"duration":1.0,"texture":ExtResource("f10")},{"duration":1.0,"texture":ExtResource("f11")}],"loop":false,"name":&"brake","speed":6},
+{"frames":[{"duration":1.0,"texture":ExtResource("f12")},{"duration":1.0,"texture":ExtResource("f13")},{"duration":1.0,"texture":ExtResource("f14")},{"duration":1.0,"texture":ExtResource("f15")},{"duration":1.0,"texture":ExtResource("f16")},{"duration":1.0,"texture":ExtResource("f17")}],"loop":false,"name":&"reverse","speed":6},
+{"frames":[{"duration":1.0,"texture":ExtResource("f18")},{"duration":1.0,"texture":ExtResource("f19")},{"duration":1.0,"texture":ExtResource("f20")},{"duration":1.0,"texture":ExtResource("f21")},{"duration":1.0,"texture":ExtResource("f22")},{"duration":1.0,"texture":ExtResource("f23")}],"loop":true,"name":&"breakdown","speed":6},
+{"frames":[{"duration":1.0,"texture":ExtResource("f18")},{"duration":1.0,"texture":ExtResource("f19")},{"duration":1.0,"texture":ExtResource("f20")},{"duration":1.0,"texture":ExtResource("f21")},{"duration":1.0,"texture":ExtResource("f22")},{"duration":1.0,"texture":ExtResource("f23")}],"loop":true,"name":&"recover","speed":6},
+{"frames":[{"duration":1.0,"texture":ExtResource("f30")},{"duration":1.0,"texture":ExtResource("f31")},{"duration":1.0,"texture":ExtResource("f32")},{"duration":1.0,"texture":ExtResource("f33")},{"duration":1.0,"texture":ExtResource("f34")},{"duration":1.0,"texture":ExtResource("f35")}],"loop":false,"name":&"shoot","speed":8},
+{"frames":[{"duration":1.0,"texture":ExtResource("f0")},{"duration":1.0,"texture":ExtResource("f1")}],"loop":true,"name":&"warn","speed":4},
+{"frames":[{"duration":1.0,"texture":ExtResource("f21")}],"loop":false,"name":&"hit","speed":8},
+{"frames":[{"duration":1.0,"texture":ExtResource("f18")}],"loop":false,"name":&"enrage","speed":8}]

@@ -38,10 +38,10 @@ func run() -> void:
 				var muzzle: Vector2 = e.position + e.anim.position + b.EMIT_OFFSET*e.anim.scale.x
 				check(shots[-1].position.is_equal_approx(muzzle),"large car fires from measured muzzle")
 			for shot in shots: shot.queue_free()
-		var target: float = 1.5 if id == "boss_fungus" else 1.75
+		var target: float = 1.7 if id == "boss_fungus" else 1.75
 		print(id," gy=",gy," viewport=",e.get_viewport_rect().size," mult=",e._size_mult)
 		check(e._size_mult >= target*0.95,"large boss scale within 5% at landscape 877px: " + id)
-		check(gy - (335.0 if id == "boss_snake" else 339.0)*e._sprite_sc >= 83,"boss silhouette clears top HUD: " + id)
+		check(gy - (335.0 if id == "boss_snake" else 296.0)*e._sprite_sc >= 83,"boss silhouette clears top HUD: " + id)
 		var shape = e.get_node("Hitbox/CollisionShape2D").shape
 		check(shape.size.x > e._body_r*(1.7 if id == "boss_fungus" else 1.2),"incoming-shot car/body or snake/head hitbox: " + id)
 		var player = world.get_node("Player")
@@ -71,7 +71,7 @@ func run() -> void:
 		var small = load("res://scenes/enemy.tscn").instantiate()
 		small.def = root.get_node("Enemies").def_of(id); world.add_child(small)
 		var small_gy: float = root.get_node("Layout").ground_y()
-		check(small_gy - (335.0 if id == "boss_snake" else 339.0)*small._sprite_sc >= 83.0,"short-screen boss clears HUD")
+		check(small_gy - (335.0 if id == "boss_snake" else 296.0)*small._sprite_sc >= 83.0,"short-screen boss clears HUD")
 		root.size = Vector2i(1560,877)
 		world.queue_free(); await process_frame
 	print("BOSS SCALE ","OK" if failures==0 else "FAIL"," failures=",failures)

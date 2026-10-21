@@ -3,7 +3,7 @@
     "test": "act1_state",
     "ok": true,
     "exit": 0,
-    "seconds": 0.29,
+    "seconds": 0.3,
     "errors": []
   },
   {
@@ -17,7 +17,7 @@
     "test": "jump_cancel",
     "ok": true,
     "exit": 0,
-    "seconds": 0.91,
+    "seconds": 1.0,
     "errors": []
   },
   {
@@ -38,49 +38,63 @@
     "test": "boss_timing",
     "ok": true,
     "exit": 0,
-    "seconds": 0.99,
+    "seconds": 1.08,
     "errors": []
   },
   {
     "test": "snake_reentry",
     "ok": true,
     "exit": 0,
-    "seconds": 0.49,
+    "seconds": 0.5,
     "errors": []
   },
   {
     "test": "car_renewal",
     "ok": true,
     "exit": 0,
-    "seconds": 1.01,
+    "seconds": 1.11,
+    "errors": []
+  },
+  {
+    "test": "car_tells",
+    "ok": true,
+    "exit": 0,
+    "seconds": 0.58,
+    "errors": []
+  },
+  {
+    "test": "car_proportions",
+    "ok": true,
+    "exit": 0,
+    "seconds": 1.09,
     "errors": []
   },
   {
     "test": "animation",
     "ok": true,
     "exit": 0,
-    "seconds": 1.4,
+    "seconds": 1.41,
     "errors": []
   },
   {
     "test": "boss_scale",
     "ok": true,
     "exit": 0,
-    "seconds": 1.29,
+    "seconds": 1.39,
     "errors": []
   },
   {
     "test": "skills",
     "ok": true,
     "exit": 0,
-    "seconds": 3.22,
+    "seconds": 3.21,
     "errors": []
   },
   {
     "test": "unlocks",
     "ok": true,
     "exit": 0,
-    "seconds": 0.38,
+    "seconds": 0.39,
     "errors": []
   },
   {
@@ -94,14 +108,14 @@
     "test": "shop_ux",
     "ok": true,
     "exit": 0,
-    "seconds": 2.01,
+    "seconds": 2.02,
     "errors": []
   },
   {
     "test": "gameover",
     "ok": true,
     "exit": 0,
-    "seconds": 1.39,
+    "seconds": 1.4,
     "errors": []
   },
   {
@@ -115,7 +129,7 @@
     "test": "flow",
     "ok": true,
     "exit": 0,
-    "seconds": 19.34,
+    "seconds": 20.27,
     "errors": []
   }
 ]

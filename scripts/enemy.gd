@@ -39,7 +39,7 @@ const DARK_SHADER := preload("res://assets/shaders/enemy_darken.gdshader")
 const GHOST_FRAMES := preload("res://assets/sprites/ghost/ghost_frames.tres")   # 통일 죽음 귀신
 # 종류별 화면 크기 배율(쥐·투척쥐 제외하고 키움). 기본 1.0.
 const SIZE_MULT := {
-	"boss_fungus": 1.5, "boss_snake": 1.75,
+	"boss_fungus": 1.7, "boss_snake": 1.75,
 	"gray_roller": 1.28, "black_roller": 1.18,
 	"black": 1.05, "black_thrower": 0.93,   # 검은쥐 3종 ≈ 회색투척쥐 크기
 	"bat": 1.35, "bee": 1.40, "sparrow": 1.16, "spider": 1.32,
@@ -49,7 +49,7 @@ const FOOT_NUDGE := {"spider": 0.14}
 ## 발 그림자 보정 - 스프라이트별 [발 중심 x(프레임px·중심기준), 발 반폭(프레임px)]. ×스프라이트배율 = 화면px.
 ##   그림자를 실제 발 footprint에 맞춤(좌우 쏠림·폭 보정). 미등록 적=기본(중심·_body_r). black=gray 프레임 재사용.
 const SHADOW_FOOT := {
-	"boss_fungus": [-12.5,167.5], "boss_snake": [250.0,260.0],
+	"boss_fungus": [20.5,220.5], "boss_snake": [250.0,260.0],
 	"gray": [36.0, 81.0], "gray_roller": [28.0, 67.0], "gray_thrower": [2.0, 161.0],
 	"black": [36.0, 81.0], "black_roller": [28.0, 67.0], "black_thrower": [2.0, 161.0],
 	"spider": [-10.0, 153.0], "bee": [30.0, 37.0], "sparrow": [40.0, 104.0], "bat": [48.0, 42.0],
@@ -196,7 +196,7 @@ func _apply_def() -> void:
 			var sc: float = (_body_r * 2.6) / maxf(fh, 1.0) * _size_mult
 			if _big:
 				# Drawing alpha reaches y=141..480; leave the main HUD visible on short screens.
-				sc = minf(sc, maxf(Layout.ground_y() - 84.0, 1.0) / (335.0 if _id == "boss_snake" else 339.0))
+				sc = minf(sc, maxf(Layout.ground_y() - 84.0, 1.0) / (335.0 if _id == "boss_snake" else 296.0))
 				_size_mult = sc * fh / (_body_r * 2.6)
 			_sprite_sc = sc                                    # 그림자 발 footprint 환산용
 			anim.scale = Vector2(sc, sc)
@@ -213,9 +213,11 @@ func _apply_def() -> void:
 	if _big:
 		var hb_shape := RectangleShape2D.new()
 		# Interior silhouette: car chassis+rider; long snake has a vulnerable head.
-		hb_shape.size = Vector2(350, 280) * _sprite_sc if _id == "boss_fungus" else Vector2(180, 210) * _sprite_sc
+		hb_shape.size = Vector2(520, 180) * _sprite_sc if _id == "boss_fungus" else Vector2(180, 210) * _sprite_sc
 		$Hitbox/CollisionShape2D.shape = hb_shape
-		$Hitbox.position = Vector2(0, -150.0 * _sprite_sc)
+		if _id == "boss_fungus":
+			$Hitbox/CollisionShape2D.position = Vector2.ZERO
+		$Hitbox.position = Vector2(0, (-100.0 if _id == "boss_fungus" else -150.0) * _sprite_sc)
 
 
 func _physics_process(delta: float) -> void:
