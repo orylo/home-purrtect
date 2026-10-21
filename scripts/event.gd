@@ -1,89 +1,79 @@
 extends Control
-## 해금 이벤트 씬 (placeholder) - 이벤트 스테이지 클리어 후 랜딩.
-##  GameState.pending_event_stage 에 담긴 스테이지의 clear_event_for() 내용을 보여주고 [계속]→홈.
-##  나중에 진짜 컷신/대화로 교체(지금은 카드형 알림).
-
+## A persistent unlock story followed by one concrete next action.
+const Content := preload("res://scripts/unlock_content.gd")
+var stage := 0
 func _ready() -> void:
-	var stage: int = GameState.pending_event_stage
+	get_tree().paused = false
+	stage = GameState.pending_event_stage
+	if stage == 0:
+		stage = GameState.pending_unlock_stage()
 	GameState.pending_event_stage = 0
-	var txt: String = GameState.clear_event_for(stage)
-	if stage in [10,20]:
-		Music.set_override("menu")
-		var story := preload("res://scripts/story_player.gd").new()
-		add_child(story)
-		await story.play(preload("res://scripts/story_content.gd").FUNGUS_END if stage==10 else preload("res://scripts/story_content.gd").ACT1_END)
-		story.queue_free()
-		if stage == 20:
-			GameState.act1_ending_seen = true
-		if GameState.mode != "dev":
+	if stage == 0:
+		_continue()
+		return
+	# A quit on the result screen can leave the stage pointer before advancement.
+	GameState.stage_minor = GameState.frontier_stage()
+	GameState._check_stage_unlocks()
+	if not GameState.unlock_seen.has(stage):
+		if stage == 5:
+			GameState.claim_pearl_intro()
+		if not GameState.cheats.get("skip_events",false):
+			Music.set_override("menu")
+			var story := preload("res://scripts/story_player.gd").new()
+			add_child(story)
+			await story.play(Content.pages(stage))
+			story.queue_free()
+		GameState.finish_unlock(stage)
+		if GameState.mode != "dev" and GameState.AUTOSAVE:
 			GameState.save_game()
-		_continue()
-		return
-	if txt == "":
-		_continue()
-		return
+	_show_offer(Content.offer(stage))
+func _show_offer(info: Dictionary) -> void:
 	var vp := get_viewport_rect().size
-
-	var bg := ColorRect.new()
-	bg.color = Design.CANVAS
+	var bg := TextureRect.new()
+	bg.texture = preload("res://assets/backgrounds/home_bg.png")
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.modulate = Design.PAPER_DEEP.darkened(0.4)
 	add_child(bg)
-
-	# 상단 "새 소식" 배지
-	var badge := Design.label("새 소식", "title", Design.INK_CREAM)
-	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	badge.add_theme_stylebox_override("normal", Design.card_box(Design.RED, 4, Design.RADIUS_CARD))
-	badge.custom_minimum_size = Vector2(220, 48)
-	badge.size = Vector2(220, 48)
-	badge.position = Vector2((vp.x - 220) * 0.5, vp.y * 0.5 - 250)
-	add_child(badge)
-
-	# 중앙 카드
-	var pw := minf(900.0, vp.x - 80.0)
-	var phh := 360.0
-	var panel := Panel.new()
-	panel.size = Vector2(pw, phh)
-	panel.position = Vector2((vp.x - pw) * 0.5, (vp.y - phh) * 0.5)
-	panel.add_theme_stylebox_override("panel", Design.panel_box())
+	var width := minf(vp.x-Design.EDGE*2,960)
+	var panel := PanelContainer.new()
+	panel.position = Vector2((vp.x-width)*0.5,maxf(32,(vp.y-480)*0.5))
+	panel.custom_minimum_size = Vector2(width,480)
+	panel.add_theme_stylebox_override("panel",Design.panel_box())
 	add_child(panel)
-
-	var mc := MarginContainer.new()
-	mc.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for s in ["left", "right", "top", "bottom"]:
-		mc.add_theme_constant_override("margin_" + s, Design.GAP_XL)
-	panel.add_child(mc)
-	var vb := VBoxContainer.new()
-	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_theme_constant_override("separation", Design.GAP_LG)
-	mc.add_child(vb)
-
-	var lines := txt.split("\n", false)
-	var head := lines[0] if lines.size() > 0 else txt
-	var body := "\n".join(Array(lines).slice(1)) if lines.size() > 1 else ""
-	var h := Design.label(head, "display_s", Design.RED_DEEP)
-	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	vb.add_child(h)
-	if body != "":
-		var b := Design.label(body, "body", Design.INK)
-		b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		vb.add_child(b)
-
-	# [계속]
-	var cont := Design.button("계속 ▶", "primary", Design.FS_DISPLAY_S)
-	cont.custom_minimum_size = Vector2(320, 68)
-	cont.size = Vector2(320, 68)
-	cont.position = Vector2((vp.x - 320) * 0.5, panel.position.y + phh + Design.GAP_LG)
-	cont.pressed.connect(_continue)
-	add_child(cont)
-
-	VoiceBlip.notify()   # 시스템 알림(즉시표시) = 펑거스 음색 단발
-
-
+	var margin := MarginContainer.new()
+	for side in ["left","right","top","bottom"]:
+		margin.add_theme_constant_override("margin_"+side,Design.GAP_XL)
+	panel.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation",Design.GAP_LG)
+	margin.add_child(column)
+	var tag := Design.label("새 소식  ·  1-%d에서 생긴 일"%stage,"caption",Design.CHEESE_DEEP)
+	column.add_child(tag)
+	var title := Design.label(info.title,"display_s",Design.INK)
+	title.add_theme_constant_override("outline_size",0)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(title)
+	var body := Design.label(info.body,"body",Design.INK)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size.y = 112
+	column.add_child(body)
+	var action := Design.button(info.action,"cheese",Design.FS_TITLE)
+	action.custom_minimum_size.y = 64
+	action.pressed.connect(_open.bind(info))
+	column.add_child(action)
+	var home := Design.button("집으로","paper",Design.FS_BODY)
+	home.custom_minimum_size.y = 56
+	home.pressed.connect(_continue)
+	column.add_child(home)
+	VoiceBlip.notify()
+func _open(info: Dictionary) -> void:
+	if stage == 3 and GameState.owns_job("sheriff"):
+		GameState.selected_job = "sheriff"
+		GameState.equipped_grade = GameState.top_grade("sheriff")
+	GameState.shop_focus = info.get("tab","suggest")
+	if GameState.mode != "dev":
+		GameState.save_game()
+	get_tree().change_scene_to_file("res://scenes/%s.tscn"%info.target)
 func _continue() -> void:
-	if GameState.mode == "dev":
-		get_tree().change_scene_to_file("res://scenes/dev_menu.tscn")
-	else:
-		get_tree().change_scene_to_file("res://scenes/home.tscn")
+	get_tree().change_scene_to_file("res://scenes/home.tscn")

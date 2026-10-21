@@ -37,7 +37,7 @@ func run() -> void:
 				hud._on_clear_next()
 				continue
 		for button in buttons(scene):
-			if button.text=="건너뛰기" or (button.text=="" and button.size.x>1000):
+			if button.text in ["건너뛰기","집으로"] or (button.text=="" and button.size.x>1000):
 				button.pressed.emit()
 		if scene.scene_file_path.ends_with("home.tscn"):
 			if g.act1_complete() and g.act1_ending_seen:

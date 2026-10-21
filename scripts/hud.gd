@@ -694,14 +694,15 @@ func _on_clear_next() -> void:
 		inscene_event_requested.emit()
 		return
 	get_tree().paused = false
-	# D+(1-9 등): 컷씬 없이 홈으로 → 홈에서 코치마크.
+	# Skills now use a character story followed by a menu shortcut.
 	if _home_event:
 		_home_event = false
 		_event_pending = false
 		GameState.advance_stage()
 		if GameState.mode != "dev" and GameState.AUTOSAVE:
 			GameState.save_game()
-		get_tree().change_scene_to_file("res://scenes/home.tscn")
+		GameState.pending_event_stage = GameState.stage_minor-1
+		get_tree().change_scene_to_file("res://scenes/event.tscn")
 		return
 	if _event_pending:
 		_event_pending = false

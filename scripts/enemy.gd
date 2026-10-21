@@ -39,6 +39,7 @@ const DARK_SHADER := preload("res://assets/shaders/enemy_darken.gdshader")
 const GHOST_FRAMES := preload("res://assets/sprites/ghost/ghost_frames.tres")   # 통일 죽음 귀신
 # 종류별 화면 크기 배율(쥐·투척쥐 제외하고 키움). 기본 1.0.
 const SIZE_MULT := {
+	"boss_fungus": 1.5, "boss_snake": 1.75,
 	"gray_roller": 1.28, "black_roller": 1.18,
 	"black": 1.05, "black_thrower": 0.93,   # 검은쥐 3종 ≈ 회색투척쥐 크기
 	"bat": 1.35, "bee": 1.40, "sparrow": 1.16, "spider": 1.32,
@@ -193,6 +194,10 @@ func _apply_def() -> void:
 			var fh: float = float(sf.get_frame_texture("walk", 0).get_height())
 			_size_mult = float(SIZE_MULT.get(_id, 1.0))       # 종류별 크기 보정(그림자에도)
 			var sc: float = (_body_r * 2.6) / maxf(fh, 1.0) * _size_mult
+			if _big:
+				# Drawing alpha reaches y=141..480; leave the main HUD visible on short screens.
+				sc = minf(sc, maxf(Layout.ground_y() - 84.0, 1.0) / (335.0 if _id == "boss_snake" else 339.0))
+				_size_mult = sc * fh / (_body_r * 2.6)
 			_sprite_sc = sc                                    # 그림자 발 footprint 환산용
 			anim.scale = Vector2(sc, sc)
 			var nudge: float = float(FOOT_NUDGE.get(_id, 0.0)) * fh * sc
@@ -207,9 +212,10 @@ func _apply_def() -> void:
 	# 보스: 큰 덩치에 맞춰 히트박스(탄환 명중)를 몸 중심으로 확대
 	if _big:
 		var hb_shape := RectangleShape2D.new()
-		hb_shape.size = Vector2(_body_r * 1.7, _body_r * 2.2)
+		# Interior silhouette: car chassis+rider, snake neck+coiled body.
+		hb_shape.size = Vector2(350, 280) * _sprite_sc if _id == "boss_fungus" else Vector2(270, 292) * _sprite_sc
 		$Hitbox/CollisionShape2D.shape = hb_shape
-		$Hitbox.position.y = -(_body_r + 12.0)   # placeholder 몸 중심
+		$Hitbox.position = Vector2(0, -150.0 * _sprite_sc)
 
 
 func _physics_process(delta: float) -> void:
@@ -682,6 +688,9 @@ func _die() -> void:
 	dead = true
 	if boss_controller != null:
 		boss_controller.queue_free()
+		Fx.request_shake(15.0)
+		for offset in [Vector2(-100,-70), Vector2(90,-180), Vector2(-40,-290)]:
+			Fx.burst("poof_explosion", global_position + offset * _sprite_sc, 0.9, 47)
 		for shot in get_tree().get_nodes_in_group("boss_shots"):
 			if shot.get_meta("boss_id",0) == get_instance_id():
 				shot.queue_free()

@@ -14,6 +14,7 @@ func run() -> void:
 	g.unlocked_jobs = ["base","sheriff","maid","jazz"]
 	check(not g.can_buy_skill("warn_shot"), "스킬 만남 전 잠금")
 	g.stage_minor = 18
+	g._check_stage_unlocks() # Progress grants real sheriff gear, not only shop visibility.
 	check(g.can_buy_skill("support"), "1-17 뒤 셋째 스킬 판매")
 	g.stage_minor = 9
 	check(not g.can_buy_consumable("mousetrap"), "쥐덫 1-9 전 잠금")

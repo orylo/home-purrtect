@@ -4,7 +4,7 @@ from pathlib import Path
 import argparse, subprocess, sys, json, time
 ROOT=Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser();p.add_argument('--godot',default='/Applications/Godot.app/Contents/MacOS/Godot');p.add_argument('--filter',default='');a=p.parse_args()
-names=['act1_state','items','jump_cancel','boss_patterns','boss_combat','boss_timing','animation','gameover','home_bounds','flow']
+names=['act1_state','items','jump_cancel','boss_patterns','boss_combat','boss_timing','animation','boss_scale','skills','unlocks','unlock_flow','shop_ux','gameover','home_bounds','flow']
 results=[]
 for name in names:
     if a.filter and a.filter not in name:continue

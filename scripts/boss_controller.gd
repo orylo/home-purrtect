@@ -12,6 +12,8 @@ var _fired := 0
 var _pass_warning := false
 var _shot_pending := false
 var _shot_target: Node2D
+var _last_phase := 1
+var _phase_flash := 0.0
 const EMIT_OFFSET := Vector2(-105,44) # v2 shoot frame 2: muzzle at (151,300)
 const RELEASE_FRAME := 2
 var _bar: ProgressBar
@@ -28,7 +30,7 @@ func _ready() -> void:
 	ui.layer = 15
 	add_child(ui)
 	var box := VBoxContainer.new()
-	box.position = Vector2(enemy.get_viewport_rect().size.x-520,88)
+	box.position = Vector2(Design.EDGE,88)
 	box.add_theme_constant_override("separation", Design.GAP_XS)
 	box.size.x = 496
 	ui.add_child(box)
@@ -65,6 +67,12 @@ func tick(delta: float) -> void:
 		delta *= enemy._eslow_factor
 	_contact_cd = maxf(0.0, _contact_cd - delta)
 	var changed: bool = pattern.step(delta, enemy.health / enemy.max_health)
+	_phase_flash = maxf(0.0, _phase_flash - delta)
+	if pattern.phase != _last_phase:
+		_last_phase = pattern.phase
+		_phase_flash = 0.8
+		Fx.request_shake(10.0)
+		Sfx.play("swing")
 	var p := get_tree().get_first_node_in_group("player")
 	var vp: Vector2 = enemy.get_viewport_rect().size
 	var gy: float = Layout.ground_y()
@@ -93,12 +101,12 @@ func tick(delta: float) -> void:
 		"retreat":
 			enemy.position = _start.lerp(Vector2(vp.x + 280,gy), t)
 		"warn":
-			enemy.position = Vector2(vp.x - 180,gy)
+			enemy.position = Vector2(_rest_x(vp),gy)
 		"attack":
 			_attack_tick(t, vp, gy, p)
 		"recover":
 			var px: float = p.position.x if p != null else vp.x * 0.35
-			var rx := clampf(px + 210.0, vp.x * 0.38, vp.x * 0.78)
+			var rx := clampf(px + 290.0, vp.x * 0.38, _rest_x(vp))
 			enemy.position = enemy.position.move_toward(Vector2(rx,gy), 650.0 * delta)
 	enemy.anim.modulate = Color.WHITE if pattern.vulnerable() else Color(0.72,0.72,0.72)
 	if pattern.state == "warn" or _pass_warning:
@@ -107,6 +115,11 @@ func tick(delta: float) -> void:
 	_title.text = "%s  ·  %d페이즈" % [enemy._ename,pattern.phase]
 	_hint.text = "지금 반격하세요!" if pattern.vulnerable() else String(HINTS.get(pattern.attack,""))
 	_hint.modulate = Design.CHEESE if pattern.vulnerable() else Color.WHITE
+	if _phase_flash > 0.0:
+		_title.modulate = Design.RED if fmod(_phase_flash, 0.2) > 0.1 else Design.CHEESE
+		_hint.text = "더 거세졌어요! 다음 공격을 조심하세요!"
+	else:
+		_title.modulate = Color.WHITE
 	enemy.queue_redraw()
 func _play(name: String) -> void:
 	if enemy.anim.sprite_frames.has_animation(name):
@@ -150,15 +163,15 @@ func _attack_tick(t: float, vp: Vector2, gy: float, p: Node2D) -> void:
 		enemy.anim.frame = mini(int(u * 6.0 + 0.0001), 5)
 		enemy.anim.pause()
 		var travel := clampf((u-0.35)/0.6,0,1)
-		var left := lerpf(vp.x-180.0,80.0,travel)
+		var left := lerpf(_rest_x(vp),80.0,travel)
 		enemy.position = Vector2(left if segment == 0 else vp.x-left,gy)
 		enemy.anim.flip_h = segment > 0
 		if p != null and u >= 0.35 and u <= 0.95 and _contact_cd <= 0.0:
-			if absf(p.position.x-enemy.position.x)<125.0 and gy-p.position.y<105.0:
+			if _contact_hits(p, gy):
 				p.take_damage(enemy.damage)
 				_contact_cd = 0.8
 	elif a == "nuts":
-		enemy.position = Vector2(vp.x*0.74,gy)
+		enemy.position = Vector2(_rest_x(vp),gy)
 		var count := 3 if pattern.phase == 2 else 2
 		if _fired < count and t >= float(_fired)/count:
 			_shot_target = p
@@ -172,7 +185,7 @@ func _attack_tick(t: float, vp: Vector2, gy: float, p: Node2D) -> void:
 	elif a in ["dive", "parts"]:
 		enemy.position = Vector2(vp.x + 350,gy)
 	else:
-		enemy.position = Vector2(vp.x*0.78,gy)
+		enemy.position = Vector2(_rest_x(vp),gy)
 func _fire_nut(p: Node2D) -> void:
 	if p == null:
 		return
@@ -188,3 +201,15 @@ func _fire_nut(p: Node2D) -> void:
 	b.setup(Vector2(to.x/flight,(to.y-0.5*900.0*flight*flight)/flight),enemy.damage*0.6,"",Design.PAPER_DEEP,900.0)
 func vulnerable() -> bool:
 	return pattern != null and (pattern.vulnerable() or enemy._stun_timer > 0.0)
+
+# Sprite alpha is about 400px wide; inset its resting position to keep the tail/exhaust on screen.
+func _rest_x(vp: Vector2) -> float:
+	return vp.x - 235.0 * enemy._sprite_sc - Design.EDGE
+
+func _contact_hits(p: Node2D, gy: float) -> bool:
+	# Contact is the low chassis / striking jaw, not the entire enlarged incoming-shot area.
+	# A 105px jump clears either sweep; the broader silhouette never becomes a wall.
+	var facing := 1.0 if enemy.anim.flip_h else -1.0
+	var center: float = enemy.position.x + facing * 55.0 * enemy._sprite_sc
+	var reach: float = (105.0 if enemy._id == "boss_fungus" else 100.0) * enemy._sprite_sc
+	return absf(p.position.x - center) < reach and gy - p.position.y < 105.0

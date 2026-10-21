@@ -1,6 +1,6 @@
 extends Node
 ## 게임 전역 상태 (오토로드 "GameState") - 씬이 바뀌어도 유지.
-## 지금은 선택한 직업만. (나중에 보유 직업·동전·진행도 등 확장)
+## Persistent Act 1 progression, equipment, inventory and event state.
 
 signal enemy_killed   # 적 처치 시(스테이지 이벤트 트리거용). enemy._die에서 emit.
 
@@ -8,7 +8,7 @@ signal enemy_killed   # 적 처치 시(스테이지 이벤트 트리거용). ene
 ##   X(메이저): 출시·대폭 변경급 / Y(마이너): 장기 큰 이벤트·막 완성 단위(0.1.0=1막 완전 완성)
 ##   Z(패치): 자잘한 모든 업데이트마다 +1, 99에서 안 넘어가고 100으로 계속(0.0.99 → 0.0.100).
 ##   1.0.0 = 3막까지 완성 첫 정식 출시.
-const BUILD := "0.0.200"
+const BUILD := "0.0.201"
 
 
 ## 코드로 직접 그리는 텍스트(데미지 숫자·WASD 등)도 서울알림체를 쓰도록 전역 기본 폰트 지정
@@ -67,6 +67,7 @@ func level_mult() -> float:
 
 ## --- 등급 합성 승급 (시스템밸런스 §5.2-C/§2.2) ---
 ## 코인 비용: 2등급 1,000 / 3 2,500 / 4 5,000 / 5 10,000 (index = 만들 등급 - 2)
+const GRADE_UNLOCK_STAGE := 19
 const GRADE_COST := [1000, 2500, 5000, 10000]
 ## 2등급 승급 재료(자산관리 §2.5 / 시스템밸런스 §5.2-B). 3~5등급 재료는 2막 TBD(현재 코인만).
 const GRADE_CRAFT := {
@@ -108,7 +109,7 @@ func grade_mats(job: String) -> Dictionary:
 
 func can_craft_grade(job: String) -> bool:
 	var ng := next_grade(job)
-	if stage_major == 1 and (ng > 2 or (stage_minor <= 19 and not cleared_stages.has(19))):
+	if stage_major == 1 and (ng > 2 or (stage_minor <= GRADE_UNLOCK_STAGE and not cleared_stages.has(GRADE_UNLOCK_STAGE))):
 		return false
 	if ng < 2 or coins < craft_grade_cost(job):
 		return false
@@ -159,9 +160,10 @@ func dev_set_job(job: String, grade: int) -> void:
 	equipped_grade = clampi(grade, 1, 5)
 
 ## --- 소모품 (상점 구매·보유, 시스템밸런스 §5.4) ---
-## 전투 중 실제 사용은 다음 조각(소모품 탭·HUD). 지금은 "사서 보유"까지.
+## Bought inventory is shared by loadout slots and actual combat consumption.
 ## type: "food"(소모품 도감) / "toy"(장난감 도감) - 전투에선 동일 슬롯 일회용. 도감 분류용.
-## ※ 전투 중 실제 사용·휴대 최대 5개·쥐덫 설치 메커니즘은 [구현 대기](현재 구매·보유까지).
+## Per battle: at most five of each type, shared even across duplicate slots.
+const CONSUMABLE_UNLOCK_STAGES := {"mousetrap": 9}
 const CONSUMABLES := {
 	"bandage":     {"name": "낡은 붕대", "price": 40,  "type": "food", "desc": "체력 30 회복"},
 	"milk":        {"name": "우유",      "price": 75,  "type": "food", "desc": "체력 70 회복"},
@@ -179,7 +181,8 @@ func consumable_price(id: String) -> int:
 	return int(CONSUMABLES.get(id, {}).get("price", 0))
 
 func can_buy_consumable(id: String) -> bool:
-	if id == "mousetrap" and stage_minor <= 9 and not cleared_stages.has(9):
+	var gate: int = CONSUMABLE_UNLOCK_STAGES.get(id,0)
+	if gate > 0 and stage_minor <= gate and not cleared_stages.has(gate):
 		return false
 	return CONSUMABLES.has(id) and coins >= consumable_price(id)
 
@@ -367,17 +370,18 @@ func craft_job(job: String) -> bool:
 ## order: 1번째(1-9,250) / 2번째(1-15,500) / 3번째(1-17,1000). 1막 슬롯은 2칸.
 ## scaled: 데미지·수치가 Lv 배율(§2.2)을 받는지. cd: 쿨타임(초). base: Lv1 수치값.
 ## kind: 전투 발동 종류(combat). dur/pct 등은 Lv 불변(§규칙C).
+const SKILL_UNLOCK_STAGES := [9,15,17]
 const SKILLS := {
 	# 보안관: 제어 / 생존 / 광역딜
 	"warn_shot": {"job": "sheriff", "name": "경고 사격", "order": 1, "cd": 10.0, "price": 250,  "scaled": false, "kind": "stagger", "dur": 2.5, "desc": "다가오는 침입자 2~3초 멈칫 + 살짝 밀기"},
 	"shield":    {"job": "sheriff", "name": "방패 자세", "order": 2, "cd": 18.0, "price": 500,  "scaled": false, "kind": "guard",   "dur": 4.0, "pct": 0.40, "desc": "4초 받는 피해 40%↓"},
 	"support":   {"job": "sheriff", "name": "지원 요청", "order": 3, "cd": 35.0, "price": 1000, "scaled": true,  "kind": "barrage", "base": 60.0, "delay": 1.0, "desc": "1초 후 화면 전체 60×Lv"},
 	# 메이드: 넉백딜 / 바닥제어 / 원거리광역
-	"sweep":     {"job": "maid", "name": "대청소", "order": 1, "cd": 12.0, "price": 250,  "scaled": true,  "kind": "knockback", "base": 30.0, "desc": "광역 강제 넉백 + 30×Lv"},
-	"wax":       {"job": "maid", "name": "왁스칠", "order": 2, "cd": 16.0, "price": 500,  "scaled": false, "kind": "slowfield", "dur": 4.0, "pct": 0.60, "desc": "4초 미끄럼 장판, 이속 60%↓"},
-	"plates":    {"job": "maid", "name": "접시 폭풍", "order": 3, "cd": 30.0, "price": 1000, "scaled": true,  "kind": "platestorm", "base": 25.0, "desc": "접시 난사, 각 25×Lv"},
+	"sweep":     {"job": "maid", "name": "대청소", "order": 1, "cd": 12.0, "price": 250,  "scaled": true,  "kind": "knockback", "base": 30.0, "desc": "전방 강제 넉백 + 30×Lv"},
+	"wax":       {"job": "maid", "name": "왁스칠", "order": 2, "cd": 16.0, "price": 500,  "scaled": false, "kind": "slowfield", "dur": 4.0, "pct": 0.60, "width": 500.0, "desc": "4초 바닥 장판, 밟은 지상 적 이속 60%↓"},
+	"plates":    {"job": "maid", "name": "접시 폭풍", "order": 3, "cd": 30.0, "price": 1000, "scaled": true,  "kind": "platestorm", "base": 25.0, "shots": 5, "spread": 60.0, "desc": "전방 접시 5개, 각 25×Lv"},
 	# 음악가: 광역딜 / 스턴 / 자가버프
-	"discord":   {"job": "jazz", "name": "불협화음", "order": 1, "cd": 10.0, "price": 250,  "scaled": true,  "kind": "aoe_slow", "base": 35.0, "slow_dur": 1.5, "desc": "광역 35×Lv + 1.5초 둔화"},
+	"discord":   {"job": "jazz", "name": "불협화음", "order": 1, "cd": 10.0, "price": 250,  "scaled": true,  "kind": "aoe_slow", "base": 35.0, "slow_dur": 1.5, "desc": "전방 35×Lv + 1.5초 둔화"},
 	"lullaby":   {"job": "jazz", "name": "자장가", "order": 2, "cd": 20.0, "price": 500,  "scaled": false, "kind": "stun", "dur": 2.0, "desc": "범위 2초 스턴"},
 	"encore":    {"job": "jazz", "name": "앵콜", "order": 3, "cd": 30.0, "price": 1000, "scaled": false, "kind": "selfbuff", "dur": 6.0, "aspd": 0.40, "mspd": 0.20, "desc": "6초 공속+40%·이속+20%"},
 }
@@ -404,9 +408,9 @@ func can_buy_skill(id: String) -> bool:
 	if not SKILLS.has(id) or owns_skill(id):
 		return false
 	var s: Dictionary = SKILLS[id]
-	if not is_job_unlocked(s["job"]):
+	if not owns_job(s["job"]):
 		return false
-	var unlock_stage: int = [9, 15, 17][int(s["order"]) - 1]
+	var unlock_stage: int = SKILL_UNLOCK_STAGES[int(s["order"]) - 1]
 	if stage_minor <= unlock_stage and not cleared_stages.has(unlock_stage):
 		return false
 	return coins >= int(s["price"])
@@ -526,7 +530,7 @@ var selected_blessing: String = ""   # 이번 판 축복("claw"/"belly"/"coin"/"
 var run_coin_mult: float = 1.0    # 이번 판 동전 배율(곳간 축복)
 
 func pearl_unlocked() -> bool:
-	return stage_minor >= 6   # 1-5 클리어 후
+	return stage_minor >= 6 or cleared_stages.has(5)   # 1-5 클리어 후
 
 func pearl_level() -> int:
 	var lv := 1
@@ -596,6 +600,8 @@ func award_stage_clear(stars: int = 1) -> int:
 	if cleared_stages.has(stage_minor):
 		return 0
 	cleared_stages.append(stage_minor)
+	if UNLOCK_STAGES.has(stage_minor) and not unlock_seen.has(stage_minor):
+		unlock_pending = stage_minor
 	if stage_minor == 9:
 		inventory["mousetrap"] = int(inventory.get("mousetrap",0)) + 1
 	var base := 20 + 5 * stage_minor
@@ -716,24 +722,31 @@ func allstar_progress() -> Vector2i:
 
 
 ## 클리어 이벤트 텍스트(로드맵 2-B) - 해당 스테이지 클리어 시 띄울 해금 이벤트. 없으면 "".
-## (지금은 placeholder 안내 텍스트. 나중에 컷신·NPC를 이 자리에 끼움.)
+## Full stories and next-action cards live in unlock_content.gd / event.gd.
 ## 해금 이벤트 씬으로 넘길 때, 방금 깬 스테이지 번호(이벤트 씬이 읽고 0으로 리셋). 세이브 안 함(전환용)
 var pending_event_stage: int = 0
+const UNLOCK_STAGES := [3,5,7,9,10,13,15,16,17,19,20]
+var unlock_pending := 0
+var unlock_seen: Array = []
+# Ephemeral destination, never a save-file requirement.
+var shop_focus := "suggest"
+func pending_unlock_stage() -> int:
+	return unlock_pending if UNLOCK_STAGES.has(unlock_pending) and not unlock_seen.has(unlock_pending) else 0
+func finish_unlock(stage: int) -> void:
+	if UNLOCK_STAGES.has(stage) and not unlock_seen.has(stage):
+		unlock_seen.append(stage)
+	if unlock_pending == stage:
+		unlock_pending = 0
+	if stage == 20:
+		act1_ending_seen = true
+	# Caller persists story completion and stage advancement together.
+
 
 func clear_event_for(stage: int) -> String:
-	match stage:
-		3:  return "보안관이 합류했다!\n전투 준비에서 직업으로 선택할 수 있어."
-		5:  return "고양이 숙녀 '펄'을 만났다.\n(펄 시스템은 준비 중 - 로드맵 6단계)"
-		7:  return "맥스의 상점이 열렸다!\n메이드·음악가를 전리품으로 제작할 수 있어."
-		9:  return "맥스가 스킬을 팔기 시작했다!\n상점 [스킬] 탭에서 직업 스킬 구매."
-		10: return "중간보스 펑거스를 물리쳤다!"
-		13: return "비둘기 동료를 만났다.\n(동료 시스템은 준비 중)"
-		15: return "두 번째 스킬을 살 수 있게 됐다!"
-		17: return "세 번째 스킬 판매 시작! 세 가지 중 두 가지를 골라 장착하세요."
-		16: return "치와와 동료를 만났다.\n(동료 시스템은 준비 중)"
-		19: return "직업 2등급(떠오르는) 제작이 열렸다!\n맥스 상점에서 상위 등급 직업을 만들 수 있어."
-		20: return "최종보스 큰 뱀을 물리쳤다! 1막 클리어!"
-		_:  return ""
+	if not UNLOCK_STAGES.has(stage):
+		return ""
+	var info: Dictionary = preload("res://scripts/unlock_content.gd").offer(stage)
+	return "%s\n%s" % [info.title,info.body]
 
 
 ## [개발자용] 현재 선택 직업의 스킬을 전부 지급 + 슬롯만큼 장착 (스킬 테스트)
@@ -756,12 +769,12 @@ func dev_grant_skills() -> void:
 
 ## 도달한(현재) 스테이지 기준으로 해금 직업 보강 - idempotent(세이브 로드 후에도 안전)
 func _check_stage_unlocks() -> void:
-	if stage_minor >= 4:                          # 1-3 클리어 → 보안관 "지급"(1등급 보유)
+	if stage_minor >= 4 or cleared_stages.has(3):                          # 1-3 클리어 → 보안관 "지급"(1등급 보유)
 		if not unlocked_jobs.has("sheriff"):
 			unlocked_jobs.append("sheriff")
 		if not owns_job("sheriff"):
 			_add_grade("sheriff", 1)
-	if stage_minor >= 8:                          # 1-7 클리어 → 메이드·음악가
+	if stage_minor >= 8 or cleared_stages.has(7):                          # 1-7 클리어 → 메이드·음악가
 		if not unlocked_jobs.has("maid"):
 			unlocked_jobs.append("maid")
 		if not unlocked_jobs.has("jazz"):
@@ -817,6 +830,10 @@ func new_game() -> void:
 		save_game()
 
 func reset_progress() -> void:
+	unlock_pending = 0
+	unlock_seen = []
+	pending_event_stage = 0
+	shop_focus = "suggest"
 	act1_ending_seen = false
 	story_rewards_claimed = []
 	stage_stars = {}
@@ -956,6 +973,7 @@ func save_game() -> void:
 		"voice_enabled": voice_enabled,          # NPC 재잘거림 보이스 켜짐 여부
 		"story_rewards_claimed": story_rewards_claimed,
 		"act1_ending_seen": act1_ending_seen,
+		"unlock_pending": unlock_pending, "unlock_seen": unlock_seen,
 		"prologue_seen": prologue_seen,          # 프롤로그 봤는지
 		"coachmark_seen": coachmark_seen,        # 홈 코치마크 본 항목
 		"stage_stars": stage_stars,              # 스테이지 별 최고기록
@@ -984,6 +1002,12 @@ func load_game() -> void:
 		voice_enabled = bool(data.get("voice_enabled", true))
 		story_rewards_claimed = data.get("story_rewards_claimed",[]) if typeof(data.get("story_rewards_claimed",[]))==TYPE_ARRAY else []
 		act1_ending_seen = bool(data.get("act1_ending_seen",false))
+		unlock_pending = int(data.get("unlock_pending",0))
+		unlock_seen = []
+		if typeof(data.get("unlock_seen",[])) == TYPE_ARRAY:
+			for stage in data.get("unlock_seen",[]):
+				if UNLOCK_STAGES.has(int(stage)):
+					unlock_seen.append(int(stage))
 		prologue_seen = bool(data.get("prologue_seen", false))
 		coachmark_seen = []
 		var cms = data.get("coachmark_seen", [])

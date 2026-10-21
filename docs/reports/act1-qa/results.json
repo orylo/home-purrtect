@@ -3,56 +3,91 @@
     "test": "act1_state",
     "ok": true,
     "exit": 0,
-    "seconds": 0.3,
+    "seconds": 0.29,
     "errors": []
   },
   {
     "test": "items",
     "ok": true,
     "exit": 0,
-    "seconds": 0.89,
+    "seconds": 0.99,
     "errors": []
   },
   {
     "test": "jump_cancel",
     "ok": true,
     "exit": 0,
-    "seconds": 1.0,
+    "seconds": 0.91,
     "errors": []
   },
   {
     "test": "boss_patterns",
     "ok": true,
     "exit": 0,
-    "seconds": 0.29,
+    "seconds": 0.3,
     "errors": []
   },
   {
     "test": "boss_combat",
     "ok": true,
     "exit": 0,
-    "seconds": 0.6,
+    "seconds": 0.72,
     "errors": []
   },
   {
     "test": "boss_timing",
     "ok": true,
     "exit": 0,
-    "seconds": 1.0,
+    "seconds": 1.1,
     "errors": []
   },
   {
     "test": "animation",
     "ok": true,
     "exit": 0,
+    "seconds": 1.32,
+    "errors": []
+  },
+  {
+    "test": "boss_scale",
+    "ok": true,
+    "exit": 0,
     "seconds": 1.31,
+    "errors": []
+  },
+  {
+    "test": "skills",
+    "ok": true,
+    "exit": 0,
+    "seconds": 3.02,
+    "errors": []
+  },
+  {
+    "test": "unlocks",
+    "ok": true,
+    "exit": 0,
+    "seconds": 0.41,
+    "errors": []
+  },
+  {
+    "test": "unlock_flow",
+    "ok": true,
+    "exit": 0,
+    "seconds": 2.22,
+    "errors": []
+  },
+  {
+    "test": "shop_ux",
+    "ok": true,
+    "exit": 0,
+    "seconds": 1.92,
     "errors": []
   },
   {
     "test": "gameover",
     "ok": true,
     "exit": 0,
-    "seconds": 1.43,
+    "seconds": 1.32,
     "errors": []
   },
   {
@@ -66,7 +101,7 @@
     "test": "flow",
     "ok": true,
     "exit": 0,
-    "seconds": 18.56,
+    "seconds": 18.73,
     "errors": []
   }
 ]

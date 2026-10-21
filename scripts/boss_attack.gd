@@ -49,9 +49,22 @@ func _draw() -> void:
 	elif kind == "parts":
 		var t := clampf((_time - warning) / 0.15, 0.0, 1.0)
 		var py := lerpf(-180.0, gy - 70.0, t)
-		draw_rect(Rect2(x - 32, py, 64, 60), Design.PAPER_DEEP)
-		draw_rect(Rect2(x - 32, py, 64, 60), Design.INK, false, 6)
-		draw_circle(Vector2(x, py + 30), 12, Design.INK)
+		# Tumbling spare wheel: teeth, thick rubber rim and a metal hub.
+		draw_set_transform(Vector2(x, py + 30), (_time - warning) * 15.0)
+		for i in 8:
+			var a := TAU * i / 8.0
+			draw_set_transform(Vector2(x, py + 30), a + (_time - warning) * 15.0)
+			draw_rect(Rect2(-10,-43,20,26), Design.INK)
+		draw_set_transform(Vector2(x, py + 30))
+		draw_circle(Vector2.ZERO, 36, Design.INK)
+		draw_circle(Vector2.ZERO, 26, Design.PAPER_DEEP)
+		draw_arc(Vector2.ZERO, 26, 0, TAU, 24, Design.INK, 4, true)
+		draw_circle(Vector2.ZERO, 11, Design.INK)
+		for i in 4:
+			draw_circle(Vector2.from_angle(TAU*i/4.0 + _time*15.0)*19, 4, Design.INK)
+		draw_set_transform(Vector2.ZERO)
+		if t >= 1.0:
+			_draw_impact(gy)
 	elif kind == "dive":
 		var py := lerpf(-240.0,gy-110.0,clampf((_time-warning)/0.18,0,1))
 		draw_set_transform(Vector2(x,py),-PI/2)
@@ -62,4 +75,31 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, width * 0.5, Design.INK if kind == "oil" else Design.GREEN)
 		draw_set_transform(Vector2.ZERO)
 	else:
-		draw_line(Vector2(x-width*0.5,gy-40), Vector2(x+width*0.5,gy-40), Design.GREEN, 35)
+		_draw_serpent(gy)
+
+func _draw_impact(gy: float) -> void:
+	for i in 7:
+		var a := PI + PI * float(i) / 6.0
+		var from := Vector2(x,gy-12) + Vector2.from_angle(a)*38
+		draw_line(from, from + Vector2.from_angle(a)*24, Design.INK, 7, true)
+		draw_line(from, from + Vector2.from_angle(a)*24, Design.CHEESE, 3, true)
+
+func _draw_serpent(gy: float) -> void:
+	# A continuous outlined taper with belly plates and scales, matching the snake art.
+	var points := PackedVector2Array()
+	var count := 20
+	var rise := 18.0 if kind == "tail" else 28.0
+	for i in count + 1:
+		var u := float(i) / count
+		points.append(Vector2(x - width*0.5 + width*u, gy - 38.0 - sin(u*PI)*rise))
+	draw_polyline(points, Design.INK, 48, true)
+	draw_polyline(points, Design.GREEN.darkened(0.12), 38, true)
+	for i in range(1,count,2):
+		var pt := points[i]
+		draw_circle(pt + Vector2(0,-6), 9, Design.INK)
+		draw_circle(pt + Vector2(1,-7), 6, Design.CHEESE_DEEP)
+		draw_line(pt + Vector2(-7,10),pt + Vector2(7,10),Design.PAPER_DEEP,8,true)
+	# Pointed tail tip rather than a blunt debug line.
+	var tip := points[0]
+	draw_colored_polygon(PackedVector2Array([tip+Vector2(-20,12),tip+Vector2(25,-21),tip+Vector2(25,21)]),Design.INK)
+	draw_colored_polygon(PackedVector2Array([tip+Vector2(-10,9),tip+Vector2(22,-13),tip+Vector2(22,13)]),Design.GREEN)

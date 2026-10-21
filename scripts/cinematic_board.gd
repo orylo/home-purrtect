@@ -108,6 +108,8 @@ func _draw() -> void:
 		if kind in ["fungus_car","snake"]:
 			h = size.y*0.68
 		_sprite(_friend,Vector2(size.x*0.67,gy-bounce),h)
+	if kind == "max":
+		_max_props()
 	if kind == "sheriff" and page<3:
 		var crate := Rect2(size.x*0.52,gy-120,size.x*0.16,120)
 		draw_rect(crate,Design.CHEESE_DEEP)
@@ -135,3 +137,22 @@ func draw_star(c: Vector2, r: float, col: Color) -> void:
 	draw_colored_polygon(points,col)
 	points.append(points[0])
 	draw_polyline(points,Design.INK,5,true)
+
+# Unlock props stay above the dialogue panel: show what the merchant is introducing.
+func _max_props() -> void:
+	var center := Vector2(size.x*0.50,size.y*0.40+sin(_time*2)*3)
+	if "수첩" in description:
+		var count := 3 if "셋" in description else (2 if "두 권" in description else 1)
+		for i in count:
+			var rect := Rect2(center+Vector2((i-(count-1)*0.5)*64-48,-64),Vector2(96,128))
+			draw_rect(rect,Design.PAPER_DEEP)
+			draw_rect(rect,Design.INK,false,5)
+			draw_line(rect.position+Vector2(12,0),rect.position+Vector2(12,128),Design.INK,4)
+			draw_star(rect.get_center(),22,Design.CHEESE)
+	if "쥐덫" in description or "소모품" in description:
+		var tex := preload("res://assets/items/gadgets/mousetrap.png") if "쥐덫" in description else preload("res://assets/items/food/milk.png")
+		draw_texture_rect(tex,Rect2(center-Vector2(56,56),Vector2(112,112)),false)
+	if "전리품" in description or "장비와 재료" in description:
+		var icon := preload("res://assets/items/loot/button.png")
+		draw_texture_rect(icon,Rect2(center-Vector2(36,36),Vector2(72,72)),false)
+		draw_star(center+Vector2(76,-20),36,Design.CHEESE)

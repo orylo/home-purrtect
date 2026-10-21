@@ -229,46 +229,12 @@ var _event_char: Node2D = null   # 펄/맥스 플레이스홀더(전투 내내 �
 
 # -- 컷씬 페이지 데이터(대본 `기획_이벤트대본_1막.md` 충실) - 장 수 맞춰 플레이스홀더 -----
 #   각 페이지 = {"img": 그릴 그림 설명, "line": 대사(없으면 무대사)}. 실제 아트는 추후 교체.
-const CUT_SHERIFF := [   # 1-3 보안관 획득(⑤-b, 4장·사일런트+해금)
-	{"img": "햇빛 아래, 나무 궤짝이 끼익- 열리며 먼지가 폭 인다.", "line": ""},
-	{"img": "궤짝 안, 카우보이 모자·별 배지·권총집 한 벌이 반짝인다. (★)", "line": ""},
-	{"img": "치즈가 장비를 걸치고 별 배지가 반짝 - 변신 완료(보안관).", "line": ""},
-	{"img": "보안관이 된 치즈, 늠름한 포즈.", "line": ""},
-	{"img": "보안관이 된 치즈, 늠름한 포즈.", "line": "보안관 획득!", "sys": true},
-]
-const CUT_PEARL := [   # 1-5 펄 첫 만남(④, 6장)
-	{"img": "옆집 2층 창가의 펄, 우아한 미소. 치즈와 오묘한 눈빛을 주고받는다.", "line": "펄 : …드디어, 이쪽을 봐주셨군요."},
-	{"img": "창가의 펄, 차분히 치즈를 내려다본다.", "line": "펄 : 줄곧 지켜보고 있었답니다. 당신이 이 집을 지키는 모습을…"},
-	{"img": "치즈, 완전히 반한 표정(♥)으로 빛나는 돌을 슥 내민다.", "line": "빛나는 조약돌을 펄에게 건넸다", "sys": true},
-	{"img": "펄, 받아들고 저도 모르게 환하게 활짝 웃는다(♥) - 진짜 모습.", "line": "펄 : 어머…! 저에게…?"},
-	{"img": "펄, 아차 하고 크흠- 헛기침하며 다시 고고한 여신 표정.", "line": "펄 : …크흠. 나쁘진 않네요. 그럭저럭, 봐줄 만해요."},
-	{"img": "펄, 아차 하고 크흠- 헛기침하며 다시 고고한 여신 표정.", "line": "펄의 호감도가 1 올랐다 ♥", "sys": true},
-	{"img": "펄, 창틀에 기대며 우아하게 손을 내민다.", "line": "펄 : 답례로… 저는 늘 이곳, 집에 있을게요. 싸우러 나서기 전 절 찾아주신다면, 작은 힘을 빌려드리죠."},
-	{"img": "펄, 창틀에 기대며 우아하게 손을 내민다.", "line": "펄의 축복 해금!", "sys": true},
-]
-const CUT_MAX := [   # 1-7 맥스 첫 거래(③, 7장)
-	{"img": "맥스(한쪽 눈 흉터, 입에 성냥개비). 치즈를 알아본 듯 피식.", "line": "맥스 : 요즘 동네가 시끌시끌하길래 누군가 했더니… 너였구만, 응?"},
-	{"img": "성냥개비를 까딱, 능글맞은 표정.", "line": "맥스 : 이 형님이 말이야~ 싸움에 쓸 만한 물건을 아주 그냥 잔뜩 쟁여놨거든."},
-	{"img": "수레 덮개를 휙 젖히면 소모품들이 좌르륵.", "line": "맥스 : 자, 봐봐. 상처엔 붕대, 힘 딸리면 멸치 한 입, 떼거리로 몰려오면 폭죽 한 방이면 끝이지. - 싸게싸게 줄게!"},
-	{"img": "목소리를 쫙 낮추며 뜸을 들인다.", "line": "맥스 : 근데 말이야, 진짜배기는 따로 있다 이거야… 두구두구두구-"},
-	{"img": "짠, 하고 장비를 꺼내 보인다.", "line": "맥스 : 바로~ 장비 되시겠다! 거리 악사에 초급 메이드까지. 어이, 군침 좀 도는데?"},
-	{"img": "손가락을 까딱, 약 올리듯.", "line": "맥스 : 뭐, 이건 특별 주문이라 네가 재료를 좀 긁어모아 와야 하지만 말이야. 공짜가 어딨어, 안 그래?"},
-	{"img": "엄지로 골목 쪽을 가리킨다.", "line": "맥스 : 요 앞 골목에 죽치고 있을 테니까, 살 거 있으면 언제든 찾아오라구. 어흠!"},
-	{"img": "엄지로 골목 쪽을 가리킨다.", "line": "맥스 상점 · 메이드·음악가 제작 해금!", "sys": true},
-]
-const CUT_DOVE := [   # 1-13 비둘기 치료(③, 4장)
-	{"img": "치즈가 비둘기의 다친 다리를 조심스레 감싸 치료해준다.", "line": "비둘기 : 고, 고맙슴다…! 이 은혜 잊지 않겠슴다!"},
-	{"img": "다리를 까딱여보고 멀쩡해지자 푸드덕 일어선다.", "line": "비둘기 : 저 너머에서 쥐떼가 우글우글 훈련하고 있길래, 하늘에서 정찰 좀 하던 참이었슴다."},
-	{"img": "비둘기, 분한 듯 다친 다리를 내려다본다.", "line": "비둘기 : 근데 돌 던지는 녀석 하나가… 제 다리를 정통으로 맞혀버렸지 뭡니까. 으윽, 분함다…!"},
-	{"img": "비둘기, 날개를 펴고 치즈 어깨에 앉으며 경례하듯.", "line": "비둘기 : 은혜는 갚는 법! 부르시면 언제든 날아오겠슴다. 똥 폭격으로 적들을 묶어드리겠슴다!"},
-	{"img": "비둘기, 날개를 펴고 치즈 어깨에 앉으며 경례하듯.", "line": "동료 시스템 해금!", "sys": true},
-]
-const CUT_CHIHUAHUA := [   # 1-16 치와와 해방(③, 3장)
-	{"img": "치즈가 케이지 빗장을 척 열어준다.", "line": "치와와 : 으르르… 드디어! 야, 너 때문에 나온 거 아니다, 내가 나온 거야, 알겠냐?!"},
-	{"img": "씩씩대며 폴짝 뛰어나온다.", "line": "치와와 : 낮잠 한숨 자는 사이에 그 빌어먹을 쥐새끼들이! 감히! 이 몸을! 우리에 처넣어?!"},
-	{"img": "분이 안 풀린 채 치즈를 째려보다 흥- 콧방귀.", "line": "치와와 : …뭐, 꺼내준 건 인정한다. 갚아주지. 그 쥐새끼들 싹 다 오른쪽으로 처박아줄 테니까, 부르기나 해!"},
-	{"img": "분이 안 풀린 채 치즈를 째려보다 흥- 콧방귀.", "line": "동료 치와와 합류!", "sys": true},
-]
+const Unlock = preload("res://scripts/unlock_content.gd")
+const CUT_SHERIFF = Unlock.CUT_SHERIFF
+const CUT_PEARL = Unlock.CUT_PEARL
+const CUT_MAX = Unlock.CUT_MAX
+const CUT_DOVE = Unlock.CUT_DOVE
+const CUT_CHIHUAHUA = Unlock.CUT_CHIHUAHUA
 const CUT_GAMEOVER := [   # 게임오버 영감의 전보(3장)
 	{"img": "치즈가 문밖으로 뻥- 쫓겨나 빗속에 나뒹군다. (비)", "line": ""},
 	{"img": "골드의 전보가 클로즈업된다.", "line": "골드 : 침입 발생! 넌 해고- …아니다. 마지막 기회를 주마. 정신 차려라! - G", "voice": "gold"},
@@ -298,6 +264,9 @@ func _make_char(label: String, col: Color, pos: Vector2, radius: float) -> Node2
 
 func _on_inscene_event() -> void:
 	# 트리는 일시정지 유지(치즈·플레이스홀더는 PROCESS_MODE_ALWAYS/직접 갱신).
+	var unlocked_stage: int = GameState.stage_minor
+	if unlocked_stage == 5:
+		GameState.claim_pearl_intro()
 	hud.visible = false                       # 깨끗한 컷씬(HP바 등 숨김)
 	if player.has_method("set_event_idle"):
 		player.set_event_idle(true)
@@ -310,12 +279,14 @@ func _on_inscene_event() -> void:
 			13: await _event_rescue(CUT_DOVE)
 			16: await _event_rescue(CUT_CHIHUAHUA)
 			_: pass
-	# 진행 저장 → 홈
+	# Story completed; show a concrete next action without replaying its pages.
+	GameState.finish_unlock(unlocked_stage)
+	GameState.pending_event_stage = unlocked_stage
 	GameState.advance_stage()
 	if GameState.mode != "dev" and GameState.AUTOSAVE:
 		GameState.save_game()
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://scenes/home.tscn")
+	get_tree().change_scene_to_file("res://scenes/event.tscn")
 
 
 ## 1-3 보안관: 치즈가 궤짝 옆으로 걸어가 → 줌인 → 컷씬.

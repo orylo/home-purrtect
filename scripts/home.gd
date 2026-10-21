@@ -18,6 +18,10 @@ func _input(event: InputEvent) -> void:
 
 
 func _ready() -> void:
+	if GameState.pending_unlock_stage() != 0:
+		GameState.pending_event_stage = GameState.pending_unlock_stage()
+		get_tree().change_scene_to_file.call_deferred("res://scenes/event.tscn")
+		return
 	if GameState.act1_complete() and not GameState.act1_ending_seen:
 		GameState.pending_event_stage = 20
 		get_tree().change_scene_to_file.call_deferred("res://scenes/event.tscn")
