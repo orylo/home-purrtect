@@ -38,7 +38,7 @@ func run() -> void:
 				var muzzle: Vector2 = e.position + e.anim.position + b.EMIT_OFFSET*e.anim.scale.x
 				check(shots[-1].position.is_equal_approx(muzzle),"large car fires from measured muzzle")
 			for shot in shots: shot.queue_free()
-		var target: float = 1.7 if id == "boss_fungus" else 1.75
+		var target: float = 1.445 if id == "boss_fungus" else 1.75
 		print(id," gy=",gy," viewport=",e.get_viewport_rect().size," mult=",e._size_mult)
 		check(e._size_mult >= target*0.95,"large boss scale within 5% at landscape 877px: " + id)
 		check(gy - (335.0 if id == "boss_snake" else 296.0)*e._sprite_sc >= 83,"boss silhouette clears top HUD: " + id)

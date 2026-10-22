@@ -17,7 +17,7 @@ func run()->void:
 	var label=design.label("현재 크기 · 100%","title",design.PAPER);label.position=Vector2(600,230);label.add_theme_stylebox_override("normal",design.card_box(design.INK,3,8));overlay.add_child(label)
 	var captures:Array[Image]=[]
 	for fraction in [1.0,0.85]:
-		e.scale=Vector2.ONE*fraction
+		e.scale=Vector2.ONE*fraction*(1.7/float(e._size_mult)) # Keep the comparison relative to v0.0.204.
 		label.text="현재 크기 · 100%" if fraction==1.0 else "차 + 펑거스 전체 · 85%"
 		for i in 3:await process_frame
 		await RenderingServer.frame_post_draw

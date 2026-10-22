@@ -39,7 +39,8 @@ const DARK_SHADER := preload("res://assets/shaders/enemy_darken.gdshader")
 const GHOST_FRAMES := preload("res://assets/sprites/ghost/ghost_frames.tres")   # 통일 죽음 귀신
 # 종류별 화면 크기 배율(쥐·투척쥐 제외하고 키움). 기본 1.0.
 const SIZE_MULT := {
-	"boss_fungus": 1.7, "boss_snake": 1.75,
+	"boss_fungus": 1.445, # approved 85% of v0.0.204 (1.7 × 0.85)
+	"boss_snake": 1.75,
 	"gray_roller": 1.28, "black_roller": 1.18,
 	"black": 1.05, "black_thrower": 0.93,   # 검은쥐 3종 ≈ 회색투척쥐 크기
 	"bat": 1.35, "bee": 1.40, "sparrow": 1.16, "spider": 1.32,
