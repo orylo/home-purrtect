@@ -94,3 +94,8 @@ if (OUT/"source/car-v3/drive-brake.png").exists():
 if (OUT/"source/car-v4/drive-brake.png").exists():
     from install_car_v4 import install as install_big_car
     install_big_car()
+
+# Preserve approved Pearl redesign after all legacy installations.
+if (OUT/"source/pearl-v4/moods.png").exists():
+    from install_pearl_v4 import install as install_pearl
+    install_pearl()

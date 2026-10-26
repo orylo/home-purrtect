@@ -1,0 +1,14 @@
+# 펄 D 모델 v3
+
+Built-in image_gen 사용. 장갑 제거, 회보라 허리 뒤 리본 추가, 장식 없는 펌프스, 후면 확인 추가. 시선은 연속 프레임 제작 시 눈별 위치를 별도 검수할 것. 본편 미적용.
+
+Precisely refine reference1 Pearl D model sheet. Preserve original adult white female feline character, narrow tapered face, upright ears, cream-white off-shoulder blouse, smoky lavender-gray pencil skirt, pearls, compact large-head cartoon proportions, natural separately grounded legs in standing poses, seated crossed-leg pose, cast comparison and expression section. Keep Cheese and Max unchanged.
+
+REQUIRED CHANGES throughout every Pearl drawing:
+1 EYES: correct the divergent/cross-eyed impression. Each open pair of eyes must share ONE coherent distant gaze target, pupils/irises aligned anatomically in the same direction, with correct foreshortening. No opposing pupil directions, no pupil drifting toward opposite outer corners. Preserve lifted almond eyelids and shy flirty subtle smile. Main standing pose looks gently to viewer's left with BOTH pupils directed toward that same target. Expression views may vary gaze, but each eye pair is coordinated. Eyes-closed laugh stays closed.
+2 Add a LARGE elegant bow at BACK WAIST / lower back, matching the skirt's smoky lavender-gray. Two broad clean ribbon loops and two short tails, clear black contours, not neck bow. Show a visible loop peeking from behind waist in front/3quarter poses. The bow attaches to the garment and stays distinct from cat tail.
+3 REMOVE GLOVES completely. Pearl has natural slender white-furred hands continuous with forearms, no wrist cuffs, no glove seams, no black glove markings. Simple four-digit cartoon hands with delicate fingers, not giant mittens. Remove cuffs even on chin-rest and speaking hand and expression portrait if visible.
+4 SHOES/FEET: use reference2 ONLY as an abstract guide for clean simple vintage pump silhouette: small neat tapered rounded toe, low vamp exposing top of foot, a single modest curved heel. Plain muted plum/lavender pumps coordinated with skirt. NO ankle straps, NO shoe bows, NO buckles, NO oversized chunky soles. Do not copy Betty Boop character, clothing, body proportions, face or exact pose. Do NOT elongate Pearl's legs to human pinup proportions.
+5 Add ONE small rear three-quarter Pearl garment view in an available blank area or reorganize cleanly to show placement of the big BACK WAIST BOW. Keep entire sheet uncluttered; if needed cast panel left, three poses center including seated, four expressions right and back view small below. All complete feet and ears visible.
+
+Confident original American cel cartoon linework, flat muted colors and cream background. Same mature shy/knowing personality, not baby cute, not explicit. Consistent face and garment colors throughout. Only existing headings CAST POSES EXPRESSIONS and optional small BACK.

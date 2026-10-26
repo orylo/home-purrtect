@@ -3,91 +3,98 @@
     "test": "act1_state",
     "ok": true,
     "exit": 0,
-    "seconds": 0.29,
+    "seconds": 0.32,
     "errors": []
   },
   {
     "test": "items",
     "ok": true,
     "exit": 0,
-    "seconds": 0.9,
+    "seconds": 1.07,
     "errors": []
   },
   {
     "test": "jump_cancel",
     "ok": true,
     "exit": 0,
-    "seconds": 0.9,
+    "seconds": 0.98,
     "errors": []
   },
   {
     "test": "boss_patterns",
     "ok": true,
     "exit": 0,
-    "seconds": 0.31,
+    "seconds": 0.3,
     "errors": []
   },
   {
     "test": "boss_combat",
     "ok": true,
     "exit": 0,
-    "seconds": 0.59,
+    "seconds": 0.69,
     "errors": []
   },
   {
     "test": "boss_timing",
     "ok": true,
     "exit": 0,
-    "seconds": 1.0,
+    "seconds": 1.66,
     "errors": []
   },
   {
     "test": "snake_reentry",
     "ok": true,
     "exit": 0,
-    "seconds": 0.51,
+    "seconds": 0.59,
     "errors": []
   },
   {
     "test": "car_renewal",
     "ok": true,
     "exit": 0,
-    "seconds": 1.01,
+    "seconds": 1.18,
     "errors": []
   },
   {
     "test": "car_tells",
     "ok": true,
     "exit": 0,
-    "seconds": 0.59,
+    "seconds": 0.69,
     "errors": []
   },
   {
     "test": "car_proportions",
     "ok": true,
     "exit": 0,
-    "seconds": 1.01,
+    "seconds": 1.09,
     "errors": []
   },
   {
     "test": "animation",
     "ok": true,
     "exit": 0,
-    "seconds": 1.3,
+    "seconds": 1.47,
+    "errors": []
+  },
+  {
+    "test": "pearl_redesign",
+    "ok": true,
+    "exit": 0,
+    "seconds": 0.6,
     "errors": []
   },
   {
     "test": "boss_scale",
     "ok": true,
     "exit": 0,
-    "seconds": 1.32,
+    "seconds": 1.37,
     "errors": []
   },
   {
     "test": "skills",
     "ok": true,
     "exit": 0,
-    "seconds": 2.93,
+    "seconds": 3.34,
     "errors": []
   },
   {
@@ -101,21 +108,21 @@
     "test": "unlock_flow",
     "ok": true,
     "exit": 0,
-    "seconds": 2.23,
+    "seconds": 2.46,
     "errors": []
   },
   {
     "test": "shop_ux",
     "ok": true,
     "exit": 0,
-    "seconds": 1.91,
+    "seconds": 2.07,
     "errors": []
   },
   {
     "test": "gameover",
     "ok": true,
     "exit": 0,
-    "seconds": 1.31,
+    "seconds": 1.49,
     "errors": []
   },
   {
@@ -129,7 +136,7 @@
     "test": "flow",
     "ok": true,
     "exit": 0,
-    "seconds": 18.85,
+    "seconds": 20.73,
     "errors": []
   }
 ]

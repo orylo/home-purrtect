@@ -1,0 +1,22 @@
+{
+  "idle": {
+    "frames": 6,
+    "scale": 0.9230769230769231,
+    "source_sha256": "dfa2a078b2afdc370989f7053d56e6b09eae1e809850cb9ca9b9efe1ef4c44a3"
+  },
+  "talk": {
+    "frames": 6,
+    "scale": 0.8677685950413223,
+    "source_sha256": "e1b0cea34a7d5435a22a9d96e9b37c7baa535f8ff7996dd8ccc959bc91655317"
+  },
+  "gesture": {
+    "frames": 6,
+    "scale": 0.7473309608540926,
+    "source_sha256": "e85a0f031846528ab4cd39e61c9c05bbb1b41d5a10d86e65cf45e660ea3b0d7e"
+  },
+  "moods": {
+    "frames": 6,
+    "scale": 0.821917808219178,
+    "source_sha256": "7b6685ccd2bb4810cb16836657765a460b09abfd7a12c0fca084467a00ce4053"
+  }
+}

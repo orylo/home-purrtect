@@ -5,6 +5,7 @@ extends Control
 
 const BG := preload("res://assets/backgrounds/stage1_wall.jpg")
 const FIG := preload("res://scripts/npc_figure.gd")
+const PEARL_WINDOW := preload("res://scripts/pearl_window.gd")
 
 var _figure: Control
 var _name_lbl: Label
@@ -32,10 +33,15 @@ func _build() -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 
-	_figure = FIG.new()
-	_figure.character = "pearl" if scene_file_path.ends_with("pearl.tscn") else "max"
+	var is_pearl := scene_file_path.ends_with("pearl.tscn")
+	_figure = PEARL_WINDOW.new() if is_pearl else FIG.new()
+	if not is_pearl: _figure.character = "max"
 	_figure.size = Vector2(vp.x * 0.5, vp.y * 0.6)
 	_figure.position = Vector2(vp.x * 0.5 - _figure.size.x * 0.5, 8)
+	if is_pearl:
+		bg.visible = false
+		_figure.size = Vector2(vp.x, vp.y - 264.0)
+		_figure.position = Vector2.ZERO
 	_figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_figure)
 

@@ -10,7 +10,7 @@ static func portrait(id: String) -> Texture2D:
 		return null
 	var head := AtlasTexture.new()
 	head.atlas = texture(id)
-	head.region = Rect2(160, 20, 270, 195)
+	head.region = Rect2(150, 28, 240, 205) if id == "pearl" else Rect2(160, 20, 270, 195)
 	return head
 static func actor(id: String, height: float = 180.0, animation: String = "idle") -> AnimatedSprite2D:
 	var a := AnimatedSprite2D.new()

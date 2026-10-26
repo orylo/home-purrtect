@@ -1,0 +1,82 @@
+{
+  "drawings": 30,
+  "canvas": [
+    512,
+    512
+  ],
+  "foot_y": 480,
+  "scales": {
+    "moods": 0.5917001338688086,
+    "idle": 0.8666666666666667,
+    "talk": 0.8565891472868217,
+    "gesture": 0.8649706457925636,
+    "seated": 0.8565891472868217
+  },
+  "animations": {
+    "idle": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "walk": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "talk": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "gesture": [
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "seated": [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "neutral": [
+      0
+    ],
+    "happy": [
+      1
+    ],
+    "annoyed": [
+      2
+    ],
+    "shy": [
+      3
+    ],
+    "bless": [
+      4
+    ],
+    "laugh": [
+      5
+    ]
+  },
+  "sources": {
+    "moods.png": "660a07a06525fad0267db095e1e0957bebc29fdef61ff659234036d4ef8c2450",
+    "talk.png": "b0ff23e63761d0fc572e8f671ddfe660cd11b546bb66d0e819513fd602359661",
+    "idle.png": "a73c86b728ce737488a337fbe7ebf6d69cd134c21f6d80ae09778bc85c1cf2e5",
+    "gesture.png": "21125ed542b65753335bb873b953b20cad95040a404a9af1d9c492b800c2be99",
+    "seated.png": "7f386b0e6ef269f04dac8a9ee7d647bddbb43a9f243549ee52697636f587a264"
+  }
+}

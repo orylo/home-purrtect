@@ -21,7 +21,7 @@ func _start() -> void:
 
 func _menu() -> void:
 	var lv: int = GameState.pearl_level()
-	portrait(PURPLE, "shy" if lv >= 3 else "neutral")
+	portrait(PURPLE, "seated" if lv >= 3 else "neutral")
 	say("펄  ·  호감도 Lv%d" % lv, PINK, GREET[clampi(lv, 0, 5)])
 	choices([
 		["◆ 출격 축복을 받는다", _bless_menu],
