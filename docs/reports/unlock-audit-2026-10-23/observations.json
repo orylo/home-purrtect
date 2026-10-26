@@ -1,0 +1,71 @@
+[
+	{
+		"actual_destination": "res://scenes/main.tscn",
+		"original_event_seen": false,
+		"pending_after_next": 15,
+		"pending_after_next_unlock": 16,
+		"pending_before": 15,
+		"result_button": "다음 ▶",
+		"stage": 15
+	},
+	{
+		"actual_destination": "res://scenes/main.tscn",
+		"original_event_seen": false,
+		"pending_after_next": 17,
+		"pending_after_next_unlock": 19,
+		"pending_before": 17,
+		"result_button": "다음 ▶",
+		"stage": 17
+	},
+	{
+		"actual_destination": "res://scenes/main.tscn",
+		"original_event_seen": false,
+		"pending_after_next": 19,
+		"pending_after_next_unlock": 20,
+		"pending_before": 19,
+		"result_button": "다음 ▶",
+		"stage": 19
+	},
+	{
+		"action": "기술 살펴보기",
+		"equipped_job": "maid",
+		"selected_item": "skill:warn_shot",
+		"shop_tab": "skill",
+		"stage": 9
+	},
+	{
+		"action": "호루라기 보기",
+		"equipped_job": "maid",
+		"selected_item": "companion:dove",
+		"shop_tab": "companion",
+		"stage": 13
+	},
+	{
+		"action": "두 번째 기술 보기",
+		"equipped_job": "maid",
+		"selected_item": "skill:warn_shot",
+		"shop_tab": "skill",
+		"stage": 15
+	},
+	{
+		"action": "치와와 호루라기 보기",
+		"equipped_job": "maid",
+		"selected_item": "companion:dove",
+		"shop_tab": "companion",
+		"stage": 16
+	},
+	{
+		"action": "새 기술 보기",
+		"equipped_job": "maid",
+		"selected_item": "skill:warn_shot",
+		"shop_tab": "skill",
+		"stage": 17
+	},
+	{
+		"action": "등급 합성 살펴보기",
+		"equipped_job": "maid",
+		"selected_item": "grade:sheriff",
+		"shop_tab": "grade",
+		"stage": 19
+	}
+]
